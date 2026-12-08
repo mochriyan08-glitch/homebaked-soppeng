@@ -431,6 +431,30 @@
           <div class="assistant-tools">
             <div class="card">
               <div class="card-header">
+                <h3>📲 Kirim Laporan Keuangan ke WA Admin</h3>
+                <select id="wa-report-period" style="padding:5px 8px; border-radius:8px; border:1px solid var(--border); font-size:0.82rem;">
+                  <option value="today">Hari Ini</option>
+                  <option value="month">Bulan Ini</option>
+                </select>
+              </div>
+              <div class="stacked-form">
+                <label>
+                  <span>Nomor WhatsApp Admin (dari Pengaturan)</span>
+                  <input type="tel" id="report-admin-wa" placeholder="082190863663" />
+                </label>
+                <label>
+                  <span>Pratinjau Laporan</span>
+                  <textarea id="wa-report-preview" rows="7" readonly style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; background:var(--bg-page); resize:vertical; font-family:inherit;"></textarea>
+                </label>
+                <div class="form-row">
+                  <button type="button" class="btn-secondary" id="btn-copy-wa-report">📋 Salin Laporan</button>
+                  <a class="btn-primary" id="btn-send-wa-report" target="_blank" rel="noopener">📲 Kirim ke WA Admin</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
                 <h3>Kalkulator HPP &amp; Harga Jual</h3>
               </div>
               <form id="hpp-form" class="stacked-form">
@@ -612,9 +636,13 @@
           <p>Freshly baked with premium ingredients</p>
         </div>
       </div>
+      <div class="no-print" style="margin-top:10px;">
+        <label style="display:block; font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">No. WhatsApp Pelanggan (untuk kirim nota belanja)</label>
+        <input type="tel" id="receipt-wa-input" placeholder="Misal: 082190863663" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.86rem;" />
+      </div>
       <div class="modal-footer no-print">
         <button class="btn-secondary" id="btn-print-receipt">🖨️ Cetak Struk</button>
-        <a class="btn-primary" id="btn-wa-receipt" target="_blank" rel="noopener">📲 Kirim ke WhatsApp</a>
+        <a class="btn-primary" id="btn-wa-receipt" target="_blank" rel="noopener">📲 Kirim Nota ke WA</a>
       </div>
     </div>
   </div>

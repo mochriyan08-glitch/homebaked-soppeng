@@ -1204,3 +1204,145 @@ document.getElementById('btn-copy-gas-code')?.addEventListener('click', () => {
 
 document.getElementById('btn-push-drive')?.addEventListener('click', () => pushToDrive(false));
 document.getElementById('btn-pull-drive')?.addEventListener('click', () => pullFromDrive());
+
+// ==================== WHATSAPP NOTA PELANGGAN & LAPORAN ADMIN ====================
+function formatWaNumber(raw) {
+  let num = (raw || '').replace(/\D/g, '');
+  if (!num) return '';
+  if (num.startsWith('0')) num = '62' + num.slice(1);
+  else if (!num.startsWith('62')) num = '62' + num;
+  return num;
+}
+
+let currentReceiptText = '';
+
+const _origOpenReceiptModal = openReceiptModal;
+openReceiptModal = function (data) {
+  _origOpenReceiptModal(data);
+  const s = state.settings || DEFAULT_SETTINGS;
+  const waLines = [
+    `*NOTA BELANJA ${s.storeName.toUpperCase()}*`,
+    `No: ${data.orderNo} (${data.orderType})`,
+    `Tanggal: ${new Date(data.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}`,
+    `Pelanggan: ${data.custName}`,
+    `-------------------------`,
+    ...data.items.map((i) => `• ${i.name} (${i.variant}) x${i.qty} = ${rp(i.price * i.qty)}`),
+    `-------------------------`,
+    data.discount > 0 ? `Subtotal: ${rp(data.subtotal)}\nDiskon: -${rp(data.discount)}` : '',
+    `*Total Bayar: ${rp(data.total)}* (${data.paymentMethod})`,
+    data.paymentMethod === 'Tunai' ? `Dibayar: ${rp(data.cashReceived)} | Kembali: ${rp(data.change)}` : '',
+    ``,
+    `Terima kasih sudah berbelanja di ${s.storeName}, ${s.address}! 🧁☕`,
+  ].filter(Boolean).join('\n');
+
+  currentReceiptText = waLines;
+  const waInput = document.getElementById('receipt-wa-input');
+  if (waInput) {
+    waInput.value = data.custWa || '';
+    updateReceiptWaLink();
+  }
+};
+
+function updateReceiptWaLink() {
+  const waInput = document.getElementById('receipt-wa-input');
+  const waBtn = document.getElementById('btn-wa-receipt');
+  if (!waInput || !waBtn) return;
+  const phone = formatWaNumber(waInput.value);
+  waBtn.href = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(currentReceiptText)}`
+    : `https://wa.me/?text=${encodeURIComponent(currentReceiptText)}`;
+}
+
+document.getElementById('receipt-wa-input')?.addEventListener('input', updateReceiptWaLink);
+
+function generateAdminReportText(period = 'today') {
+  const s = state.settings || DEFAULT_SETTINGS;
+  const today = todayISO();
+  const thisMonth = today.slice(0, 7);
+  const isToday = period === 'today';
+
+  const txs = state.transactions.filter((t) =>
+    isToday ? t.date.slice(0, 10) === today : t.date.slice(0, 7) === thisMonth
+  );
+
+  let rev = 0, exp = 0, txCount = 0;
+  let cashIn = 0, digitalIn = 0;
+  const itemCounts = {};
+
+  txs.forEach((t) => {
+    if (t.type === 'income') {
+      rev += Number(t.amount);
+      txCount++;
+      if (t.method === 'Tunai') cashIn += Number(t.amount);
+      else digitalIn += Number(t.amount);
+      (t.items || []).forEach((i) => {
+        itemCounts[i.name] = (itemCounts[i.name] || 0) + i.qty;
+      });
+    } else {
+      exp += Number(t.amount);
+    }
+  });
+
+  const profit = rev - exp;
+  const margin = rev > 0 ? Math.round((profit / rev) * 100) : 0;
+  const topItems = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const lowStocks = state.stock.filter((st) => st.qty <= st.min);
+  const pendingPO = state.preOrders.filter((p) => p.status !== 'Selesai');
+
+  const labelPeriode = isToday
+    ? `Harian (${new Date().toLocaleDateString('id-ID', { dateStyle: 'medium' })})`
+    : `Bulanan (${new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})`;
+
+  return [
+    `*LAPORAN KEUANGAN ${s.storeName.toUpperCase()}*`,
+    `Periode: ${labelPeriode}`,
+    `=========================`,
+    `• Omzet Penjualan: *${rp(rev)}* (${txCount} transaksi)`,
+    `  - Tunai: ${rp(cashIn)}`,
+    `  - QRIS / Transfer: ${rp(digitalIn)}`,
+    `• Pengeluaran: *${rp(exp)}*`,
+    `• Laba Bersih: *${rp(profit)}* (Margin ${margin}%)`,
+    `=========================`,
+    topItems.length > 0
+      ? `🏆 *Menu Terlaris:*\n${topItems.map(([n, c], idx) => `  ${idx + 1}. ${n} (${c}x)`).join('\n')}`
+      : `🏆 *Menu Terlaris:* Belum ada penjualan`,
+    `🧁 *Antrean PO Aktif:* ${pendingPO.length} pesanan`,
+    lowStocks.length > 0
+      ? `⚠️ *Stok Menipis:* ${lowStocks.map((st) => `${st.name} (${st.qty} ${st.unit})`).join(', ')}`
+      : `✅ *Stok Bahan:* Aman semua`,
+  ].join('\n');
+}
+
+function renderAdminReportPreview() {
+  const periodEl = document.getElementById('wa-report-period');
+  const adminInput = document.getElementById('report-admin-wa');
+  const previewEl = document.getElementById('wa-report-preview');
+  const sendBtn = document.getElementById('btn-send-wa-report');
+  if (!periodEl || !adminInput || !previewEl || !sendBtn) return;
+
+  if (!adminInput.value) {
+    adminInput.value = (state.settings && state.settings.wa) || DEFAULT_SETTINGS.wa;
+  }
+  const text = generateAdminReportText(periodEl.value);
+  previewEl.value = text;
+
+  const phone = formatWaNumber(adminInput.value);
+  sendBtn.href = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+document.getElementById('wa-report-period')?.addEventListener('change', renderAdminReportPreview);
+document.getElementById('report-admin-wa')?.addEventListener('input', renderAdminReportPreview);
+document.getElementById('btn-copy-wa-report')?.addEventListener('click', () => {
+  const txt = document.getElementById('wa-report-preview').value;
+  navigator.clipboard.writeText(txt);
+  showToast('Laporan keuangan disalin!');
+});
+
+const _origRenderAssistantInsights = renderAssistantInsights;
+renderAssistantInsights = function () {
+  _origRenderAssistantInsights();
+  renderAdminReportPreview();
+};
+renderAdminReportPreview();
