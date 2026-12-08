@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homebaked Soppeng — Kasir, Keuangan &amp; Manajemen Toko</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Logo Homebaked" class="brand-logo" />
+        <div class="brand-text">
+          <h1 id="sidebar-store-name">Homebaked</h1>
+          <span id="sidebar-store-addr">Jl. Wijaya, Kab. Soppeng</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Menu Utama">
+        <button class="nav-btn active" data-tab="kasir">
+          <span class="nav-icon">🧾</span>
+          <span class="nav-label">Kasir (POS)</span>
+        </button>
+        <button class="nav-btn" data-tab="keuangan">
+          <span class="nav-icon">💰</span>
+          <span class="nav-label">Keuangan</span>
+        </button>
+        <button class="nav-btn" data-tab="toko">
+          <span class="nav-icon">🧁</span>
+          <span class="nav-label">Toko &amp; PO</span>
+          <span class="badge" id="nav-po-badge" hidden>0</span>
+        </button>
+        <button class="nav-btn" data-tab="asisten">
+          <span class="nav-icon">✨</span>
+          <span class="nav-label">Asisten Toko</span>
+        </button>
+        <button class="nav-btn" data-tab="pengaturan">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Pengaturan</span>
+          <span class="badge badge-warn" id="nav-price-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="store-hours">
+          <strong>Jam Buka</strong>
+          <span id="sidebar-store-hours">08:00 – 22:00 WITA</span>
+        </div>
+        <div class="store-wa">
+          <span id="sidebar-store-wa">WA: 0821-9086-3663</span>
+          <span id="sidebar-store-ig">IG: @homebaked_soppeng</span>
+        </div>
+        <div class="live-clock" id="live-clock">--:--:--</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: KASIR (POS) ==================== -->
+      <section id="tab-kasir" class="tab-panel active">
+        <div class="unpriced-banner" id="unpriced-banner" hidden>
+          <div>
+            <strong>⚠️ Ada <span id="unpriced-count">0</span> menu yang belum memiliki harga</strong>
+            <span class="subtitle"> (Cake, Dessert, Cookies, atau Bundling). Isi harga terlebih dahulu agar bisa langsung dijual di Kasir.</span>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="btn-go-settings">Isi Harga Sekarang</button>
+        </div>
+
+        <div class="pos-layout">
+          <div class="pos-catalog">
+            <header class="panel-header">
+              <div>
+                <h2>Kasir Homebaked</h2>
+                <p class="subtitle">Pilih menu, varian (Cup / 1L / Toples), lalu proses pembayaran.</p>
+              </div>
+              <div class="search-box">
+                <input type="search" id="pos-search" placeholder="Cari menu (misal: latte, brownies, nastar)..." />
+              </div>
+            </header>
+
+            <div class="category-pills" id="pos-categories"></div>
+            <div class="menu-grid" id="pos-menu-grid"></div>
+          </div>
+
+          <aside class="pos-cart">
+            <div class="cart-header">
+              <h3>Pesanan Aktif</h3>
+              <button class="btn-text-danger" id="btn-clear-cart" title="Kosongkan keranjang">Kosongkan</button>
+            </div>
+
+            <div class="order-meta">
+              <div class="segmented-control" id="order-type-group">
+                <button type="button" class="seg-btn active" data-type="Takeaway">Takeaway</button>
+                <button type="button" class="seg-btn" data-type="Dine-in">Dine-in</button>
+                <button type="button" class="seg-btn" data-type="Pre-Order">Pre-Order</button>
+              </div>
+              <div class="meta-inputs">
+                <input type="text" id="cust-name" placeholder="Nama Pelanggan (opsional)" />
+                <input type="tel" id="cust-wa" placeholder="No. WA (misal: 0821...)" />
+              </div>
+              <div class="po-extra" id="po-extra-fields" hidden>
+                <label>
+                  <span>Tanggal Ambil / Kirim</span>
+                  <input type="date" id="po-pickup-date" />
+                </label>
+                <label>
+                  <span>Catatan Kue / Ucapan</span>
+                  <input type="text" id="po-note" placeholder="Misal: Tambah lilin, tulisan HBD" />
+                </label>
+              </div>
+            </div>
+
+            <div class="cart-items" id="cart-items">
+              <div class="empty-cart">
+                <p>Keranjang masih kosong</p>
+                <span>Klik menu di sebelah kiri untuk menambahkan</span>
+              </div>
+            </div>
+
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Subtotal</span>
+                <strong id="cart-subtotal">Rp 0</strong>
+              </div>
+              <div class="summary-row discount-row">
+                <span>Diskon (Rp)</span>
+                <input type="number" id="cart-discount" min="0" step="1000" value="0" />
+              </div>
+              <div class="summary-row total-row">
+                <span>Total Bayar</span>
+                <strong id="cart-total">Rp 0</strong>
+              </div>
+
+              <div class="payment-method">
+                <label>Metode Pembayaran</label>
+                <div class="segmented-control" id="payment-method-group">
+                  <button type="button" class="seg-btn active" data-method="Tunai">Tunai</button>
+                  <button type="button" class="seg-btn" data-method="QRIS">QRIS</button>
+                  <button type="button" class="seg-btn" data-method="Transfer">Transfer</button>
+                </div>
+              </div>
+
+              <div class="cash-section" id="cash-section">
+                <div class="cash-input-row">
+                  <label for="cash-received">Uang Diterima (Rp)</label>
+                  <input type="number" id="cash-received" min="0" step="1000" placeholder="0" />
+                </div>
+                <div class="quick-cash" id="quick-cash-btns">
+                  <button type="button" data-cash="exact">Uang Pas</button>
+                  <button type="button" data-cash="20000">20rb</button>
+                  <button type="button" data-cash="50000">50rb</button>
+                  <button type="button" data-cash="100000">100rb</button>
+                </div>
+                <div class="summary-row change-row">
+                  <span>Kembalian</span>
+                  <strong id="cart-change">Rp 0</strong>
+                </div>
+              </div>
+
+              <button class="btn-primary btn-checkout" id="btn-checkout" disabled>
+                Proses &amp; Cetak Struk
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KEUANGAN ==================== -->
+      <section id="tab-keuangan" class="tab-panel">
+        <header class="panel-header">
+          <div>
+            <h2>Mesin Keuangan Homebaked</h2>
+            <p class="subtitle">Pantau omzet, pengeluaran bahan baku, laba bersih, dan buku kas real-time.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn-secondary" id="btn-export-csv">📥 Ekspor CSV</button>
+            <button class="btn-secondary" id="btn-backup-json">💾 Backup Data</button>
+            <label class="btn-secondary file-upload-btn">
+              📂 Pulihkan
+              <input type="file" id="input-restore-json" accept=".json" hidden />
+            </label>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Omzet Hari Ini</span>
+            <strong class="kpi-value" id="kpi-today-rev">Rp 0</strong>
+            <span class="kpi-sub" id="kpi-today-tx">0 transaksi</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pengeluaran Hari Ini</span>
+            <strong class="kpi-value text-danger" id="kpi-today-exp">Rp 0</strong>
+            <span class="kpi-sub">Bahan &amp; operasional</span>
+          </div>
+          <div class="kpi-card highlight">
+            <span class="kpi-label">Laba Bersih (Bulan Ini)</span>
+            <strong class="kpi-value" id="kpi-month-profit">Rp 0</strong>
+            <span class="kpi-sub" id="kpi-month-margin">Margin: 0%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Saldo Kas &amp; Rekening</span>
+            <strong class="kpi-value" id="kpi-total-balance">Rp 0</strong>
+            <span class="kpi-sub" id="kpi-balance-split">Tunai: Rp 0 | QRIS/Bank: Rp 0</span>
+          </div>
+        </div>
+
+        <div class="finance-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Arus Kas 7 Hari Terakhir</h3>
+              <span class="legend">
+                <i class="dot income"></i> Pemasukan
+                <i class="dot expense"></i> Pengeluaran
+              </span>
+            </div>
+            <div id="cashflow-chart" class="chart-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Catat Transaksi Keuangan</h3>
+            </div>
+            <form id="finance-form" class="stacked-form">
+              <div class="form-row">
+                <label>
+                  <span>Jenis</span>
+                  <select id="fin-type" required>
+                    <option value="expense">Pengeluaran (Belanja / Operasional)</option>
+                    <option value="income">Pemasukan Lain (Modal / Lainnya)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Akun / Metode</span>
+                  <select id="fin-method" required>
+                    <option value="Tunai">Kas Tunai</option>
+                    <option value="QRIS">QRIS</option>
+                    <option value="Transfer">Transfer Bank</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Kategori</span>
+                  <select id="fin-category" required>
+                    <option value="Bahan Baku Kue & Kopi">Bahan Baku Kue &amp; Kopi</option>
+                    <option value="Kemasan (Cup/Toples/Box)">Kemasan (Cup/Toples/Box)</option>
+                    <option value="Operasional (Gas/Listrik/Air)">Operasional (Gas/Listrik/Air)</option>
+                    <option value="Gaji / Komisi">Gaji / Komisi</option>
+                    <option value="Promosi & Ongkir">Promosi &amp; Ongkir</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Nominal (Rp)</span>
+                  <input type="number" id="fin-amount" min="500" step="500" placeholder="Misal: 150000" required />
+                </label>
+              </div>
+              <label>
+                <span>Keterangan</span>
+                <input type="text" id="fin-note" placeholder="Misal: Beli Susu UHT 1 karton &amp; Cokelat Callebaut" required />
+              </label>
+              <button type="submit" class="btn-primary">Simpan ke Buku Kas</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card ledger-card">
+          <div class="card-header">
+            <h3>Buku Kas &amp; Riwayat Transaksi</h3>
+            <div class="filter-group">
+              <select id="ledger-filter-type">
+                <option value="all">Semua Jenis</option>
+                <option value="income">Pemasukan</option>
+                <option value="expense">Pengeluaran</option>
+              </select>
+              <input type="date" id="ledger-filter-date" />
+              <button class="btn-text" id="btn-reset-ledger-filter">Reset</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Keterangan</th>
+                  <th>Kategori</th>
+                  <th>Metode</th>
+                  <th class="text-right">Nominal</th>
+                  <th class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: TOKO, PO & STOK ==================== -->
+      <section id="tab-toko" class="tab-panel">
+        <header class="panel-header">
+          <div>
+            <h2>Manajemen Toko Homebaked</h2>
+            <p class="subtitle">Kelola antrean Pre-Order (PO), katalog menu &amp; harga, serta stok bahan baku.</p>
+          </div>
+          <div class="subtab-pills" id="store-subtabs">
+            <button class="pill-btn active" data-subtab="po">📋 Antrean Pre-Order</button>
+            <button class="pill-btn" data-subtab="menu">🍰 Katalog Menu &amp; Harga</button>
+            <button class="pill-btn" data-subtab="stok">📦 Stok Bahan &amp; Kemasan</button>
+          </div>
+        </header>
+
+        <div id="subtab-po" class="subtab-panel active">
+          <div class="po-board" id="po-board"></div>
+        </div>
+
+        <div id="subtab-menu" class="subtab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>Tambah Menu Baru</h3>
+            </div>
+            <form id="add-menu-form" class="inline-form">
+              <input type="text" id="new-menu-name" placeholder="Nama menu (misal: Red Velvet Slice)" required />
+              <select id="new-menu-cat" required>
+                <option value="Coffee">Coffee</option>
+                <option value="Non-Coffee">Non-Coffee</option>
+                <option value="Tea & Kurma">Tea &amp; Kurma</option>
+                <option value="Cake">Cake (*by order)</option>
+                <option value="Dessert">Dessert</option>
+                <option value="Cookies">Cookies (Toples)</option>
+                <option value="Bundling">Bundling</option>
+              </select>
+              <input type="text" id="new-menu-variant" placeholder="Varian (misal: Cup / Loyang / Toples)" value="Reguler" required />
+              <input type="number" id="new-menu-price" placeholder="Harga (Rp)" min="0" step="500" required />
+              <button type="submit" class="btn-primary">+ Tambah Menu</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Daftar Menu &amp; Ketersediaan</h3>
+              <span class="subtitle">Isi atau ubah harga langsung pada kolom Harga</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Menu</th>
+                    <th>Kategori</th>
+                    <th>Varian</th>
+                    <th>Harga (Rp)</th>
+                    <th>Status</th>
+                    <th class="text-center">Hapus</th>
+                  </tr>
+                </thead>
+                <tbody id="menu-manage-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="subtab-stok" class="subtab-panel">
+          <div class="card">
+            <div class="card-header">
+              <h3>Tambah Bahan Baku / Kemasan</h3>
+            </div>
+            <form id="add-stock-form" class="inline-form">
+              <input type="text" id="new-stock-name" placeholder="Nama bahan/kemasan (misal: Toples 500gr)" required />
+              <input type="number" id="new-stock-qty" placeholder="Jumlah" min="0" step="1" required />
+              <input type="text" id="new-stock-unit" placeholder="Satuan (pcs/kg/L)" required />
+              <input type="number" id="new-stock-min" placeholder="Batas Minimum" min="1" step="1" value="5" required />
+              <button type="submit" class="btn-primary">+ Tambah Stok</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Inventaris Bahan &amp; Kemasan</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nama Bahan / Kemasan</th>
+                    <th>Stok Saat Ini</th>
+                    <th>Batas Minimum</th>
+                    <th>Status</th>
+                    <th class="text-center">Sesuaikan</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ASISTEN HOMEBAKED ==================== -->
+      <section id="tab-asisten" class="tab-panel">
+        <header class="panel-header">
+          <div>
+            <h2>Asisten Pintar Homebaked</h2>
+            <p class="subtitle">Analisis performa toko, kalkulator HPP kue/minuman, dan template WhatsApp/IG.</p>
+          </div>
+        </header>
+
+        <div class="assistant-grid">
+          <div class="card assistant-chat-card">
+            <div class="card-header">
+              <h3>Tanya Asisten Operasional</h3>
+              <button class="btn-text" id="btn-refresh-insights">🔄 Perbarui Analisis</button>
+            </div>
+            <div class="insights-box" id="auto-insights"></div>
+            <div class="chat-messages" id="assistant-chat-log">
+              <div class="chat-msg bot">
+                <strong>Asisten Homebaked:</strong> Halo! Saya siap bantu cek omzet hari ini, menu paling laris, antrean PO, stok bahan yang menipis, atau bantu hitung target penjualan. Mau cek apa?
+              </div>
+            </div>
+            <div class="quick-prompts">
+              <button type="button" class="prompt-chip" data-q="Bagaimana omzet hari ini?">📊 Omzet hari ini?</button>
+              <button type="button" class="prompt-chip" data-q="Menu apa yang paling laris?">🏆 Menu terlaris?</button>
+              <button type="button" class="prompt-chip" data-q="Cek stok yang menipis">⚠️ Stok menipis?</button>
+              <button type="button" class="prompt-chip" data-q="Ada PO yang belum selesai?">🧁 Cek antrean PO</button>
+            </div>
+            <form id="assistant-chat-form" class="chat-input-form">
+              <input type="text" id="assistant-input" placeholder="Ketik pertanyaan Anda..." required />
+              <button type="submit" class="btn-primary">Kirim</button>
+            </form>
+          </div>
+
+          <div class="assistant-tools">
+            <div class="card">
+              <div class="card-header">
+                <h3>Kalkulator HPP &amp; Harga Jual</h3>
+              </div>
+              <form id="hpp-form" class="stacked-form">
+                <div class="form-row">
+                  <label>
+                    <span>Modal Bahan (Rp)</span>
+                    <input type="number" id="hpp-bahan" value="45000" min="0" step="500" />
+                  </label>
+                  <label>
+                    <span>Kemasan &amp; Stiker (Rp)</span>
+                    <input type="number" id="hpp-kemasan" value="5000" min="0" step="500" />
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>
+                    <span>Gas / Listrik / Tenaga (Rp)</span>
+                    <input type="number" id="hpp-ops" value="10000" min="0" step="500" />
+                  </label>
+                  <label>
+                    <span>Jumlah Porsi / Toples</span>
+                    <input type="number" id="hpp-porsi" value="1" min="1" step="1" />
+                  </label>
+                </div>
+                <label>
+                  <span>Target Margin Keuntungan (%)</span>
+                  <input type="range" id="hpp-margin" min="20" max="150" value="50" />
+                  <span class="range-val" id="hpp-margin-label">50%</span>
+                </label>
+                <div class="hpp-result">
+                  <div>
+                    <span>HPP per Porsi:</span>
+                    <strong id="hpp-per-unit">Rp 60.000</strong>
+                  </div>
+                  <div>
+                    <span>Rekomendasi Harga Jual:</span>
+                    <strong class="text-accent" id="hpp-sell-price">Rp 90.000</strong>
+                  </div>
+                  <div>
+                    <span>Estimasi Laba / Porsi:</span>
+                    <strong id="hpp-profit-unit">Rp 30.000</strong>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Template Pesan Pelanggan &amp; Promo</h3>
+              </div>
+              <div class="template-list">
+                <div class="template-item">
+                  <strong>Konfirmasi PO Siap Ambil</strong>
+                  <p id="tpl-po-ready">Halo Kak! Pesanan Homebaked Kakak sudah matang &amp; siap diambil di Jl. Wijaya, Kab. Soppeng (buka s/d 22.00 WITA). Terima kasih sudah order di @homebaked_soppeng! 🧁☕</p>
+                  <button class="btn-secondary btn-sm copy-tpl" data-target="tpl-po-ready">Salin Teks</button>
+                </div>
+                <div class="template-item">
+                  <strong>Promo Bundling Sehat &amp; Hemat</strong>
+                  <p id="tpl-promo">Spesial dari Homebaked Soppeng! Nikmati Bundling Sehat &amp; Hemat: Ginger Shot Naturin 30ml + Banana Choco Cream Cheese Gluten Free. Order via WA 0821-9086-3663 sebelum kehabisan! ✨</p>
+                  <button class="btn-secondary btn-sm copy-tpl" data-target="tpl-promo">Salin Teks</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PENGATURAN HARGA & TOKO ==================== -->
+      <section id="tab-pengaturan" class="tab-panel">
+        <header class="panel-header">
+          <div>
+            <h2>Pengaturan Aplikasi &amp; Harga Menu</h2>
+            <p class="subtitle">Lengkapi harga menu yang belum tercantum (Cake, Dessert, Cookies, Bundling) dan atur profil toko.</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Form Pengisian Harga Menu</h3>
+              <button type="button" class="btn-primary btn-sm" id="btn-save-all-prices">💾 Simpan Semua Harga</button>
+            </div>
+            <p class="subtitle" style="margin-bottom: 12px;">
+              Menu dengan label <span class="badge-inline-warn">Belum ada harga</span> akan otomatis siap dijual di Kasir setelah Anda mengisi nominalnya di bawah ini.
+            </p>
+            <form id="bulk-price-form" class="bulk-price-list">
+              <!-- Populated by JS -->
+            </form>
+          </div>
+
+          <div class="assistant-tools">
+            <div class="card">
+              <div class="card-header">
+                <h3>Profil &amp; Identitas Toko (Untuk Struk &amp; WA)</h3>
+              </div>
+              <form id="store-settings-form" class="stacked-form">
+                <label>
+                  <span>Nama Usaha / Toko</span>
+                  <input type="text" id="set-store-name" required />
+                </label>
+                <label>
+                  <span>Alamat Lengkap</span>
+                  <input type="text" id="set-store-addr" required />
+                </label>
+                <div class="form-row">
+                  <label>
+                    <span>No. WhatsApp Admin</span>
+                    <input type="text" id="set-store-wa" required />
+                  </label>
+                  <label>
+                    <span>Instagram</span>
+                    <input type="text" id="set-store-ig" required />
+                  </label>
+                </div>
+                <label>
+                  <span>Jam Operasional</span>
+                  <input type="text" id="set-store-hours" required />
+                </label>
+                <button type="submit" class="btn-primary">Simpan Pengaturan Toko</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Koneksi Database Google Drive</h3>
+                <span class="status-pill ok" id="drive-sync-badge">Lokal</span>
+              </div>
+              <p class="subtitle" style="margin-bottom: 10px;">
+                Folder: <b>Homebaked WEB</b> (<code>14edd14u4mIlOKKuZvgYKseQX_aS9GJ4o</code>) • File: <code>homebaked_db.json</code>
+              </p>
+              <form id="drive-sync-form" class="stacked-form">
+                <label>
+                  <span>URL Web App Google Apps Script</span>
+                  <input type="url" id="set-gas-url" placeholder="Tempel URL Web App (/exec) di sini..." />
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="set-auto-sync" style="width:auto;" checked />
+                  <span style="margin:0;">Auto-sync ke Google Drive setiap transaksi / perubahan</span>
+                </label>
+                <div class="form-row">
+                  <button type="submit" class="btn-primary">Simpan URL Koneksi</button>
+                  <button type="button" class="btn-secondary" id="btn-copy-gas-code">📋 Salin Kode Apps Script</button>
+                </div>
+                <div class="form-row">
+                  <button type="button" class="btn-secondary" id="btn-push-drive">☁️ Simpan ke Drive</button>
+                  <button type="button" class="btn-secondary" id="btn-pull-drive">⬇️ Tarik dari Drive</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL STRUK / NOTA ==================== -->
+  <div class="modal-backdrop" id="receipt-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-actions no-print">
+        <h3>Struk Pembayaran</h3>
+        <button class="btn-close" id="btn-close-receipt">&times;</button>
+      </div>
+      <div class="receipt-paper" id="receipt-print-area">
+        <div class="receipt-head">
+          <img src="assets/logo.png" alt="Homebaked" class="receipt-logo" />
+          <h4 id="rec-store-name">HOMEBAKED SOPPENG</h4>
+          <p id="rec-store-addr">Jl. Wijaya, Kab. Soppeng</p>
+          <p id="rec-store-contact">WA: 0821-9086-3663 | @homebaked_soppeng</p>
+          <p id="rec-store-hours">Buka: 08.00 – 22.00 WITA</p>
+        </div>
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-meta" id="receipt-meta"></div>
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-items" id="receipt-items"></div>
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-totals" id="receipt-totals"></div>
+        <div class="receipt-divider">--------------------------------</div>
+        <div class="receipt-foot">
+          <p><strong>Thank you for your order!</strong></p>
+          <p>Freshly baked with premium ingredients</p>
+        </div>
+      </div>
+      <div class="modal-footer no-print">
+        <button class="btn-secondary" id="btn-print-receipt">🖨️ Cetak Struk</button>
+        <a class="btn-primary" id="btn-wa-receipt" target="_blank" rel="noopener">📲 Kirim ke WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

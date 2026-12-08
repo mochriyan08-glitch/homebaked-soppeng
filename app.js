@@ -1,0 +1,1206 @@
+// ==================== DATA AWAL HOMEBAKED SOPPENG ====================
+const STORAGE_KEY = 'homebaked_soppeng_v2';
+
+const DEFAULT_SETTINGS = {
+  storeName: 'Homebaked Soppeng',
+  address: 'Jl. Wijaya, Kab. Soppeng',
+  wa: '0821-9086-3663',
+  ig: '@homebaked_soppeng',
+  hours: '08:00 – 22:00 WITA',
+  driveFolderId: '14edd14u4mIlOKKuZvgYKseQX_aS9GJ4o',
+  gasUrl: '',
+  autoSync: true,
+};
+
+const DEFAULT_MENU = [
+  // COFFEE (Harga tercantum di Menu Homebaked.jpg & Menu Homebaked2.pdf)
+  { id: 'cof-1', name: 'Coffeemilk Homebaked', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 18000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'cof-2', name: 'Hazelnut Coffee', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 23000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'cof-3', name: 'Vanilla Latte', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 23000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'cof-4', name: 'Pandan Latte', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 20000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'cof-5', name: 'Caramel Macciato', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 23000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'cof-6', name: 'Iced Coffee Aren', category: 'Coffee', available: true, variants: [{ label: 'Cup', price: 20000 }, { label: '1 Liter', price: 100000 }] },
+
+  // NON-COFFEE
+  { id: 'nc-1', name: 'Doublechoco', category: 'Non-Coffee', available: true, variants: [{ label: 'Cup', price: 20000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'nc-2', name: 'Triplechoco', category: 'Non-Coffee', available: true, variants: [{ label: 'Cup', price: 23000 }] },
+  { id: 'nc-3', name: 'Milkystrawberry', category: 'Non-Coffee', available: true, variants: [{ label: 'Cup', price: 20000 }, { label: '1 Liter', price: 100000 }] },
+  { id: 'nc-4', name: 'Milkyvanilla', category: 'Non-Coffee', available: true, variants: [{ label: 'Cup', price: 20000 }, { label: '1 Liter', price: 100000 }] },
+
+  // TEA & KURMA
+  { id: 'tea-1', name: 'Thaitea', category: 'Tea & Kurma', available: true, variants: [{ label: 'Cup', price: 18000 }, { label: '1 Liter', price: 95000 }] },
+  { id: 'tea-2', name: 'Greentea', category: 'Tea & Kurma', available: true, variants: [{ label: 'Cup', price: 18000 }, { label: '1 Liter', price: 95000 }] },
+  { id: 'tea-3', name: 'Datesmilk (Kurma)', category: 'Tea & Kurma', available: true, variants: [{ label: '250ml', price: 25000 }, { label: '1 Liter', price: 110000 }] },
+
+  // CAKE (*by order) — Harga belum ada (0), diisi di Pengaturan
+  { id: 'cake-1', name: 'Fudgy Brownies Silverqueen', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
+  { id: 'cake-2', name: 'Banana Cake Ovomaltine', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
+  { id: 'cake-3', name: 'Banana Cake Cream Cheese', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }, { label: 'Gluten Free', price: 0 }] },
+  { id: 'cake-4', name: 'Banana Cake Oatmeal', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
+
+  // DESSERT — Harga belum ada (0), diisi di Pengaturan
+  { id: 'des-1', name: 'Callebaut Melted Cake', category: 'Dessert', available: true, variants: [{ label: 'Box', price: 0 }] },
+  { id: 'des-2', name: 'Belgian Choco', category: 'Dessert', available: true, variants: [{ label: 'Box', price: 0 }] },
+  { id: 'des-3', name: 'Japanese Chocolate Cake', category: 'Dessert', available: true, variants: [{ label: 'Whole', price: 0 }] },
+  { id: 'des-4', name: 'Japanese Cheese Cake', category: 'Dessert', available: true, variants: [{ label: 'Whole', price: 0 }] },
+
+  // PREMIUM COOKIES — Harga belum ada (0), diisi di Pengaturan
+  { id: 'ck-1', name: 'Brownies Bites Cookies', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-2', name: 'Cheeseroll Cookies', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-3', name: 'Cranberry Cookies', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-4', name: 'Darkchoco Cookies', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-5', name: 'Kastengel', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-6', name: 'Peanut Butter Cookies', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+  { id: 'ck-7', name: 'Nastar Premium', category: 'Cookies', available: true, variants: [{ label: 'Toples', price: 0 }] },
+
+  // BUNDLING — Harga belum ada (0), diisi di Pengaturan
+  { id: 'bnd-1', name: 'Bundling Sehat & Hemat', category: 'Bundling', available: true, variants: [{ label: 'Ginger Shot + Banana GF', price: 0 }] },
+];
+
+const DEFAULT_STOCK = [
+  { id: 'stk-1', name: 'Biji Kopi Espresso Blend', qty: 4, unit: 'kg', min: 2 },
+  { id: 'stk-2', name: 'Susu UHT Full Cream', qty: 18, unit: 'liter', min: 8 },
+  { id: 'stk-3', name: 'Cokelat Callebaut / Belgian', qty: 3, unit: 'kg', min: 2 },
+  { id: 'stk-4', name: 'Butter & Cream Cheese', qty: 5, unit: 'kg', min: 3 },
+  { id: 'stk-5', name: 'Cup Minuman + Tutup + Sedotan', qty: 85, unit: 'pcs', min: 40 },
+  { id: 'stk-6', name: 'Botol 1 Liter + Stiker', qty: 12, unit: 'pcs', min: 10 },
+  { id: 'stk-7', name: 'Toples Cookies + Stiker Label', qty: 20, unit: 'pcs', min: 10 },
+];
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed.settings) parsed.settings = { ...DEFAULT_SETTINGS };
+      return parsed;
+    } catch (e) {
+      console.error('Gagal membaca state:', e);
+    }
+  }
+  return {
+    settings: { ...DEFAULT_SETTINGS },
+    menu: DEFAULT_MENU,
+    stock: DEFAULT_STOCK,
+    transactions: [],
+    preOrders: [],
+    orderCounter: 1,
+  };
+}
+
+let state = loadState();
+let cart = [];
+let activeCategory = 'Semua';
+let orderType = 'Takeaway';
+let paymentMethod = 'Tunai';
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ==================== HELPERS ====================
+const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent =
+    now.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }) + ' WITA';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function applyStoreSettingsToUI() {
+  const s = state.settings || DEFAULT_SETTINGS;
+  document.getElementById('sidebar-store-name').textContent = s.storeName;
+  document.getElementById('sidebar-store-addr').textContent = s.address;
+  document.getElementById('sidebar-store-hours').textContent = s.hours;
+  document.getElementById('sidebar-store-wa').textContent = 'WA: ' + s.wa;
+  document.getElementById('sidebar-store-ig').textContent = 'IG: ' + s.ig;
+}
+
+function updateUnpricedIndicators() {
+  let count = 0;
+  state.menu.forEach((m) => {
+    m.variants.forEach((v) => {
+      if (!v.price || v.price <= 0) count++;
+    });
+  });
+
+  const badge = document.getElementById('nav-price-badge');
+  badge.textContent = count;
+  badge.hidden = count === 0;
+
+  const banner = document.getElementById('unpriced-banner');
+  document.getElementById('unpriced-count').textContent = count;
+  banner.hidden = count === 0;
+}
+
+// ==================== NAVIGATION ====================
+function switchTab(tabName) {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+  const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+  if (targetBtn) targetBtn.classList.add('active');
+  document.getElementById('tab-' + tabName).classList.add('active');
+
+  if (tabName === 'keuangan') renderFinance();
+  if (tabName === 'toko') renderStore();
+  if (tabName === 'asisten') renderAssistantInsights();
+  if (tabName === 'pengaturan') renderSettingsTab();
+}
+
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+document.getElementById('btn-go-settings').addEventListener('click', () => switchTab('pengaturan'));
+
+document.querySelectorAll('#store-subtabs .pill-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#store-subtabs .pill-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.subtab-panel').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('subtab-' + btn.dataset.subtab).classList.add('active');
+  });
+});
+
+// ==================== POS / KASIR ====================
+function renderPOSCategories() {
+  const cats = ['Semua', ...new Set(state.menu.map((m) => m.category))];
+  const wrap = document.getElementById('pos-categories');
+  wrap.innerHTML = cats
+    .map(
+      (c) => `<button class="pill-btn ${c === activeCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`
+    )
+    .join('');
+
+  wrap.querySelectorAll('.pill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      renderPOSCategories();
+      renderPOSMenu();
+    });
+  });
+}
+
+function renderPOSMenu() {
+  const q = document.getElementById('pos-search').value.trim().toLowerCase();
+  const grid = document.getElementById('pos-menu-grid');
+  const filtered = state.menu.filter((m) => {
+    const matchCat = activeCategory === 'Semua' || m.category === activeCategory;
+    const matchQ = !q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<p class="subtitle">Menu tidak ditemukan.</p>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (m) => `
+      <div class="menu-card ${m.available ? '' : 'unavailable'}">
+        <div>
+          <span class="menu-cat-tag">${m.category}</span>
+          <div class="menu-title">${m.name}${!m.available ? ' (Habis)' : ''}</div>
+        </div>
+        <div class="menu-variants">
+          ${m.variants
+            .map((v, idx) => {
+              const hasPrice = v.price && v.price > 0;
+              return `
+              <button type="button" class="variant-btn ${hasPrice ? '' : 'unpriced'}" data-id="${m.id}" data-v="${idx}">
+                <span>${v.label}</span>
+                <strong>${hasPrice ? rp(v.price) : 'Isi Harga'}</strong>
+              </button>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('.variant-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = state.menu.find((m) => m.id === btn.dataset.id);
+      const variant = item.variants[Number(btn.dataset.v)];
+      if (!variant.price || variant.price <= 0) {
+        showToast(`Harga "${item.name}" belum diisi. Silakan isi di Pengaturan.`);
+        switchTab('pengaturan');
+        return;
+      }
+      addToCart(item, variant);
+    });
+  });
+}
+
+function addToCart(item, variant) {
+  const key = `${item.id}__${variant.label}`;
+  const existing = cart.find((c) => c.key === key);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({
+      key,
+      menuId: item.id,
+      name: item.name,
+      variant: variant.label,
+      price: variant.price,
+      qty: 1,
+    });
+  }
+  renderCart();
+}
+
+function renderCart() {
+  const wrap = document.getElementById('cart-items');
+  if (cart.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-cart">
+        <p>Keranjang masih kosong</p>
+        <span>Klik menu di sebelah kiri untuk menambahkan</span>
+      </div>`;
+  } else {
+    wrap.innerHTML = cart
+      .map(
+        (c, idx) => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <strong>${c.name} (${c.variant})</strong>
+            <span>${rp(c.price)} x ${c.qty} = <b>${rp(c.price * c.qty)}</b></span>
+          </div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" data-idx="${idx}" data-delta="-1">-</button>
+            <span>${c.qty}</span>
+            <button type="button" class="qty-btn" data-idx="${idx}" data-delta="1">+</button>
+          </div>
+        </div>`
+      )
+      .join('');
+
+    wrap.querySelectorAll('.qty-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const delta = Number(btn.dataset.delta);
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        renderCart();
+      });
+    });
+  }
+  updateTotals();
+}
+
+function updateTotals() {
+  const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  const discount = Math.max(0, Number(document.getElementById('cart-discount').value) || 0);
+  const total = Math.max(0, subtotal - discount);
+
+  document.getElementById('cart-subtotal').textContent = rp(subtotal);
+  document.getElementById('cart-total').textContent = rp(total);
+
+  const cashInput = Number(document.getElementById('cash-received').value) || 0;
+  const change = paymentMethod === 'Tunai' ? Math.max(0, cashInput - total) : 0;
+  document.getElementById('cart-change').textContent = rp(change);
+
+  const btnCheckout = document.getElementById('btn-checkout');
+  btnCheckout.disabled = cart.length === 0;
+}
+
+document.getElementById('pos-search').addEventListener('input', renderPOSMenu);
+document.getElementById('cart-discount').addEventListener('input', updateTotals);
+document.getElementById('cash-received').addEventListener('input', updateTotals);
+
+document.getElementById('btn-clear-cart').addEventListener('click', () => {
+  cart = [];
+  document.getElementById('cart-discount').value = 0;
+  document.getElementById('cash-received').value = '';
+  renderCart();
+});
+
+document.querySelectorAll('#order-type-group .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#order-type-group .seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    orderType = btn.dataset.type;
+    document.getElementById('po-extra-fields').hidden = orderType !== 'Pre-Order';
+  });
+});
+
+document.querySelectorAll('#payment-method-group .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#payment-method-group .seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    paymentMethod = btn.dataset.method;
+    document.getElementById('cash-section').hidden = paymentMethod !== 'Tunai';
+    updateTotals();
+  });
+});
+
+document.querySelectorAll('#quick-cash-btns button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const discount = Math.max(0, Number(document.getElementById('cart-discount').value) || 0);
+    const total = Math.max(0, subtotal - discount);
+    const val = btn.dataset.cash === 'exact' ? total : Number(btn.dataset.cash);
+    document.getElementById('cash-received').value = val;
+    updateTotals();
+  });
+});
+
+// ==================== CHECKOUT & STRUK ====================
+document.getElementById('btn-checkout').addEventListener('click', () => {
+  if (cart.length === 0) return;
+
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const discount = Math.max(0, Number(document.getElementById('cart-discount').value) || 0);
+  const total = Math.max(0, subtotal - discount);
+  const cashReceived = paymentMethod === 'Tunai' ? Number(document.getElementById('cash-received').value) || total : total;
+
+  if (paymentMethod === 'Tunai' && cashReceived < total) {
+    showToast('Uang diterima kurang dari total bayar!');
+    return;
+  }
+
+  const orderNo = `HB-${String(state.orderCounter++).padStart(4, '0')}`;
+  const custName = document.getElementById('cust-name').value.trim() || 'Pelanggan Umum';
+  const custWa = document.getElementById('cust-wa').value.trim();
+  const poDate = document.getElementById('po-pickup-date').value || todayISO();
+  const poNote = document.getElementById('po-note').value.trim();
+  const nowISO = new Date().toISOString();
+
+  const itemSummary = cart.map((c) => `${c.name} (${c.variant}) x${c.qty}`).join(', ');
+  const tx = {
+    id: 'tx-' + Date.now(),
+    date: nowISO,
+    type: 'income',
+    category: 'Penjualan Menu',
+    method: paymentMethod,
+    amount: total,
+    note: `[${orderNo} - ${orderType}] ${custName}: ${itemSummary}`,
+    items: JSON.parse(JSON.stringify(cart)),
+  };
+  state.transactions.unshift(tx);
+
+  if (orderType === 'Pre-Order') {
+    state.preOrders.unshift({
+      id: orderNo,
+      createdAt: nowISO,
+      pickupDate: poDate,
+      customer: custName,
+      wa: custWa,
+      note: poNote,
+      total,
+      status: 'Antrean',
+      items: JSON.parse(JSON.stringify(cart)),
+    });
+  }
+
+  saveState();
+  updatePOBadge();
+
+  openReceiptModal({
+    orderNo,
+    date: nowISO,
+    orderType,
+    custName,
+    custWa,
+    items: cart,
+    subtotal,
+    discount,
+    total,
+    paymentMethod,
+    cashReceived,
+    change: Math.max(0, cashReceived - total),
+  });
+
+  cart = [];
+  document.getElementById('cust-name').value = '';
+  document.getElementById('cust-wa').value = '';
+  document.getElementById('po-note').value = '';
+  document.getElementById('cart-discount').value = 0;
+  document.getElementById('cash-received').value = '';
+  renderCart();
+  showToast(`Transaksi ${orderNo} berhasil disimpan!`);
+});
+
+function openReceiptModal(data) {
+  const modal = document.getElementById('receipt-modal');
+  const s = state.settings || DEFAULT_SETTINGS;
+  const d = new Date(data.date);
+  const timeStr = d.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+
+  document.getElementById('rec-store-name').textContent = s.storeName.toUpperCase();
+  document.getElementById('rec-store-addr').textContent = s.address;
+  document.getElementById('rec-store-contact').textContent = `WA: ${s.wa} | ${s.ig}`;
+  document.getElementById('rec-store-hours').textContent = `Buka: ${s.hours}`;
+
+  document.getElementById('receipt-meta').innerHTML = `
+    <div class="receipt-row"><span>No. Nota</span><span>${data.orderNo}</span></div>
+    <div class="receipt-row"><span>Tanggal</span><span>${timeStr}</span></div>
+    <div class="receipt-row"><span>Tipe</span><span>${data.orderType}</span></div>
+    <div class="receipt-row"><span>Pelanggan</span><span>${data.custName}</span></div>
+  `;
+
+  document.getElementById('receipt-items').innerHTML = data.items
+    .map(
+      (i) => `
+      <div class="receipt-row">
+        <span>${i.name} (${i.variant}) x${i.qty}</span>
+        <span>${rp(i.price * i.qty)}</span>
+      </div>`
+    )
+    .join('');
+
+  document.getElementById('receipt-totals').innerHTML = `
+    <div class="receipt-row"><span>Subtotal</span><span>${rp(data.subtotal)}</span></div>
+    ${data.discount > 0 ? `<div class="receipt-row"><span>Diskon</span><span>-${rp(data.discount)}</span></div>` : ''}
+    <div class="receipt-row"><strong>TOTAL</strong><strong>${rp(data.total)}</strong></div>
+    <div class="receipt-row"><span>Bayar (${data.paymentMethod})</span><span>${rp(data.cashReceived)}</span></div>
+    ${data.paymentMethod === 'Tunai' ? `<div class="receipt-row"><span>Kembalian</span><span>${rp(data.change)}</span></div>` : ''}
+  `;
+
+  let waPhone = (data.custWa || '').replace(/\D/g, '');
+  if (waPhone.startsWith('0')) waPhone = '62' + waPhone.slice(1);
+  const waLines = [
+    `*STRUK ${s.storeName.toUpperCase()}*`,
+    `No: ${data.orderNo} (${data.orderType})`,
+    `Pelanggan: ${data.custName}`,
+    `-------------------------`,
+    ...data.items.map((i) => `• ${i.name} (${i.variant}) x${i.qty} = ${rp(i.price * i.qty)}`),
+    `-------------------------`,
+    `*Total: ${rp(data.total)}* (${data.paymentMethod})`,
+    ``,
+    `Terima kasih sudah order di ${s.storeName}, ${s.address}! 🧁☕`,
+  ].join('\n');
+
+  const waBtn = document.getElementById('btn-wa-receipt');
+  waBtn.href = waPhone
+    ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waLines)}`
+    : `https://wa.me/?text=${encodeURIComponent(waLines)}`;
+
+  modal.hidden = false;
+}
+
+document.getElementById('btn-close-receipt').addEventListener('click', () => {
+  document.getElementById('receipt-modal').hidden = true;
+});
+
+document.getElementById('btn-print-receipt').addEventListener('click', () => {
+  window.print();
+});
+
+// ==================== KEUANGAN ====================
+function renderFinance() {
+  const today = todayISO();
+  const thisMonth = today.slice(0, 7);
+
+  let todayRev = 0, todayTx = 0, todayExp = 0;
+  let monthRev = 0, monthExp = 0;
+  let cashBal = 0, digitalBal = 0;
+
+  state.transactions.forEach((t) => {
+    const d = t.date.slice(0, 10);
+    const m = t.date.slice(0, 7);
+    const amt = Number(t.amount);
+
+    if (t.type === 'income') {
+      if (d === today) { todayRev += amt; todayTx++; }
+      if (m === thisMonth) monthRev += amt;
+      if (t.method === 'Tunai') cashBal += amt;
+      else digitalBal += amt;
+    } else {
+      if (d === today) todayExp += amt;
+      if (m === thisMonth) monthExp += amt;
+      if (t.method === 'Tunai') cashBal -= amt;
+      else digitalBal -= amt;
+    }
+  });
+
+  const monthProfit = monthRev - monthExp;
+  const margin = monthRev > 0 ? Math.round((monthProfit / monthRev) * 100) : 0;
+
+  document.getElementById('kpi-today-rev').textContent = rp(todayRev);
+  document.getElementById('kpi-today-tx').textContent = `${todayTx} transaksi`;
+  document.getElementById('kpi-today-exp').textContent = rp(todayExp);
+  document.getElementById('kpi-month-profit').textContent = rp(monthProfit);
+  document.getElementById('kpi-month-margin').textContent = `Margin: ${margin}%`;
+  document.getElementById('kpi-total-balance').textContent = rp(cashBal + digitalBal);
+  document.getElementById('kpi-balance-split').textContent = `Tunai: ${rp(cashBal)} | QRIS/Bank: ${rp(digitalBal)}`;
+
+  renderCashflowChart();
+  renderLedger();
+}
+
+function renderCashflowChart() {
+  const container = document.getElementById('cashflow-chart');
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString('id-ID', { weekday: 'short' });
+    let inc = 0, exp = 0;
+    state.transactions.forEach((t) => {
+      if (t.date.slice(0, 10) === iso) {
+        if (t.type === 'income') inc += t.amount;
+        else exp += t.amount;
+      }
+    });
+    days.push({ label, inc, exp });
+  }
+
+  const maxVal = Math.max(100000, ...days.map((d) => Math.max(d.inc, d.exp)));
+  container.innerHTML = days
+    .map(
+      (d) => `
+      <div class="chart-col" title="${d.label}: Masuk ${rp(d.inc)} | Keluar ${rp(d.exp)}">
+        <div class="chart-bars">
+          <div class="bar income" style="height: ${Math.round((d.inc / maxVal) * 150)}px"></div>
+          <div class="bar expense" style="height: ${Math.round((d.exp / maxVal) * 150)}px"></div>
+        </div>
+        <span class="chart-label">${d.label}</span>
+      </div>`
+    )
+    .join('');
+}
+
+function renderLedger() {
+  const typeFilter = document.getElementById('ledger-filter-type').value;
+  const dateFilter = document.getElementById('ledger-filter-date').value;
+  const tbody = document.getElementById('ledger-tbody');
+
+  const rows = state.transactions.filter((t) => {
+    const matchType = typeFilter === 'all' || t.type === typeFilter;
+    const matchDate = !dateFilter || t.date.slice(0, 10) === dateFilter;
+    return matchType && matchDate;
+  });
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center subtitle">Belum ada catatan transaksi.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows
+    .map(
+      (t) => `
+      <tr>
+        <td>${new Date(t.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td>
+        <td>${t.note}</td>
+        <td>${t.category}</td>
+        <td>${t.method}</td>
+        <td class="text-right ${t.type === 'income' ? 'text-success' : 'text-danger'}">
+          <strong>${t.type === 'income' ? '+' : '-'} ${rp(t.amount)}</strong>
+        </td>
+        <td class="text-center">
+          <button class="btn-text-danger" onclick="deleteTx('${t.id}')">Hapus</button>
+        </td>
+      </tr>`
+    )
+    .join('');
+}
+
+window.deleteTx = function (id) {
+  state.transactions = state.transactions.filter((t) => t.id !== id);
+  saveState();
+  renderFinance();
+  showToast('Catatan transaksi dihapus');
+};
+
+document.getElementById('finance-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const type = document.getElementById('fin-type').value;
+  const method = document.getElementById('fin-method').value;
+  const category = document.getElementById('fin-category').value;
+  const amount = Number(document.getElementById('fin-amount').value);
+  const note = document.getElementById('fin-note').value.trim();
+
+  state.transactions.unshift({
+    id: 'tx-' + Date.now(),
+    date: new Date().toISOString(),
+    type,
+    method,
+    category,
+    amount,
+    note,
+  });
+  saveState();
+  e.target.reset();
+  renderFinance();
+  showToast('Transaksi keuangan tersimpan!');
+});
+
+document.getElementById('ledger-filter-type').addEventListener('change', renderLedger);
+document.getElementById('ledger-filter-date').addEventListener('change', renderLedger);
+document.getElementById('btn-reset-ledger-filter').addEventListener('click', () => {
+  document.getElementById('ledger-filter-type').value = 'all';
+  document.getElementById('ledger-filter-date').value = '';
+  renderLedger();
+});
+
+document.getElementById('btn-export-csv').addEventListener('click', () => {
+  const header = ['Waktu', 'Jenis', 'Kategori', 'Metode', 'Nominal', 'Keterangan'];
+  const lines = [header.join(',')];
+  state.transactions.forEach((t) => {
+    lines.push([t.date, t.type, `"${t.category}"`, t.method, t.amount, `"${t.note.replace(/"/g, '""')}"`].join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Keuangan_Homebaked_${todayISO()}.csv`;
+  a.click();
+});
+
+document.getElementById('btn-backup-json').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Backup_Homebaked_${todayISO()}.json`;
+  a.click();
+});
+
+document.getElementById('input-restore-json').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed.menu && parsed.transactions) {
+        state = parsed;
+        saveState();
+        applyStoreSettingsToUI();
+        updateUnpricedIndicators();
+        renderPOSCategories();
+        renderPOSMenu();
+        renderFinance();
+        updatePOBadge();
+        showToast('Data berhasil dipulihkan!');
+      }
+    } catch {
+      showToast('Format file backup tidak valid.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// ==================== MANAJEMEN TOKO (PO, MENU, STOK) ====================
+function updatePOBadge() {
+  const pending = state.preOrders.filter((p) => p.status !== 'Selesai').length;
+  const badge = document.getElementById('nav-po-badge');
+  badge.textContent = pending;
+  badge.hidden = pending === 0;
+}
+updatePOBadge();
+
+function renderStore() {
+  renderPOBoard();
+  renderMenuManage();
+  renderStockTable();
+}
+
+function renderPOBoard() {
+  const board = document.getElementById('po-board');
+  if (state.preOrders.length === 0) {
+    board.innerHTML = `<div class="card"><p class="subtitle">Belum ada antrean Pre-Order. Buat pesanan dengan tipe <b>Pre-Order</b> di tab Kasir.</p></div>`;
+    return;
+  }
+
+  board.innerHTML = state.preOrders
+    .map(
+      (po) => `
+      <div class="po-card">
+        <div class="cart-header">
+          <strong>${po.id} — ${po.customer}</strong>
+          <span class="po-status-badge status-${po.status}">${po.status}</span>
+        </div>
+        <div class="subtitle">Ambil/Kirim: <b>${po.pickupDate}</b></div>
+        <div style="font-size:0.84rem">
+          ${po.items.map((i) => `• ${i.name} (${i.variant}) x${i.qty}`).join('<br>')}
+        </div>
+        ${po.note ? `<div style="font-size:0.8rem; color:var(--accent)">Catatan: ${po.note}</div>` : ''}
+        <div class="summary-row">
+          <span>Total: <b>${rp(po.total)}</b></span>
+          <select onchange="updatePOStatus('${po.id}', this.value)" style="padding:5px; border-radius:6px; border:1px solid var(--border)">
+            ${['Antrean', 'Diproses', 'Siap', 'Selesai']
+              .map((s) => `<option value="${s}" ${po.status === s ? 'selected' : ''}>${s}</option>`)
+              .join('')}
+          </select>
+        </div>
+      </div>`
+    )
+    .join('');
+}
+
+window.updatePOStatus = function (id, status) {
+  const po = state.preOrders.find((p) => p.id === id);
+  if (po) {
+    po.status = status;
+    saveState();
+    updatePOBadge();
+    renderPOBoard();
+    showToast(`Status ${id} diubah ke ${status}`);
+  }
+};
+
+function renderMenuManage() {
+  const tbody = document.getElementById('menu-manage-tbody');
+  tbody.innerHTML = state.menu
+    .map((m) =>
+      m.variants
+        .map(
+          (v, vIdx) => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.category}</td>
+          <td>${v.label}</td>
+          <td>
+            <input type="number" value="${v.price || ''}" placeholder="Isi harga..." step="500" style="width:115px; padding:4px 6px; border:1px solid var(--border); border-radius:6px"
+              onchange="updateMenuPrice('${m.id}', ${vIdx}, this.value)" />
+          </td>
+          <td>
+            <button class="status-pill ${m.available ? 'ok' : 'low'}" onclick="toggleMenuAvail('${m.id}')">
+              ${m.available ? 'Tersedia' : 'Habis'}
+            </button>
+          </td>
+          <td class="text-center">
+            <button class="btn-text-danger" onclick="deleteMenu('${m.id}')">Hapus</button>
+          </td>
+        </tr>`
+        )
+        .join('')
+    )
+    .join('');
+}
+
+window.updateMenuPrice = function (id, vIdx, val) {
+  const m = state.menu.find((x) => x.id === id);
+  if (m && m.variants[vIdx]) {
+    m.variants[vIdx].price = Math.max(0, Number(val) || 0);
+    saveState();
+    updateUnpricedIndicators();
+    renderPOSMenu();
+    showToast(`Harga ${m.name} diperbarui`);
+  }
+};
+
+window.toggleMenuAvail = function (id) {
+  const m = state.menu.find((x) => x.id === id);
+  if (m) {
+    m.available = !m.available;
+    saveState();
+    renderMenuManage();
+    renderPOSMenu();
+  }
+};
+
+window.deleteMenu = function (id) {
+  state.menu = state.menu.filter((x) => x.id !== id);
+  saveState();
+  updateUnpricedIndicators();
+  renderMenuManage();
+  renderPOSCategories();
+  renderPOSMenu();
+  showToast('Menu dihapus');
+};
+
+document.getElementById('add-menu-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('new-menu-name').value.trim();
+  const category = document.getElementById('new-menu-cat').value;
+  const variant = document.getElementById('new-menu-variant').value.trim();
+  const price = Number(document.getElementById('new-menu-price').value) || 0;
+
+  state.menu.push({
+    id: 'm-' + Date.now(),
+    name,
+    category,
+    available: true,
+    variants: [{ label: variant, price }],
+  });
+  saveState();
+  e.target.reset();
+  updateUnpricedIndicators();
+  renderMenuManage();
+  renderPOSCategories();
+  renderPOSMenu();
+  showToast(`Menu ${name} ditambahkan!`);
+});
+
+function renderStockTable() {
+  const tbody = document.getElementById('stock-tbody');
+  tbody.innerHTML = state.stock
+    .map((s) => {
+      const low = s.qty <= s.min;
+      return `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.qty} ${s.unit}</td>
+          <td>${s.min} ${s.unit}</td>
+          <td><span class="status-pill ${low ? 'low' : 'ok'}">${low ? 'Menipis' : 'Aman'}</span></td>
+          <td class="text-center">
+            <button class="qty-btn" onclick="adjustStock('${s.id}', -1)">-</button>
+            <button class="qty-btn" onclick="adjustStock('${s.id}', 1)">+</button>
+          </td>
+        </tr>`;
+    })
+    .join('');
+}
+
+window.adjustStock = function (id, delta) {
+  const s = state.stock.find((x) => x.id === id);
+  if (s) {
+    s.qty = Math.max(0, s.qty + delta);
+    saveState();
+    renderStockTable();
+  }
+};
+
+document.getElementById('add-stock-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  state.stock.push({
+    id: 'stk-' + Date.now(),
+    name: document.getElementById('new-stock-name').value.trim(),
+    qty: Number(document.getElementById('new-stock-qty').value),
+    unit: document.getElementById('new-stock-unit').value.trim(),
+    min: Number(document.getElementById('new-stock-min').value),
+  });
+  saveState();
+  e.target.reset();
+  renderStockTable();
+  showToast('Stok bahan ditambahkan!');
+});
+
+// ==================== PENGATURAN APLIKASI & FORM HARGA ====================
+function renderSettingsTab() {
+  const s = state.settings || DEFAULT_SETTINGS;
+  document.getElementById('set-store-name').value = s.storeName;
+  document.getElementById('set-store-addr').value = s.address;
+  document.getElementById('set-store-wa').value = s.wa;
+  document.getElementById('set-store-ig').value = s.ig;
+  document.getElementById('set-store-hours').value = s.hours;
+
+  // Urutkan agar menu yang belum ada harga (0) muncul paling atas
+  const flatItems = [];
+  state.menu.forEach((m) => {
+    m.variants.forEach((v, vIdx) => {
+      flatItems.push({ menu: m, variant: v, vIdx });
+    });
+  });
+  flatItems.sort((a, b) => (a.variant.price > 0 ? 1 : 0) - (b.variant.price > 0 ? 1 : 0));
+
+  const container = document.getElementById('bulk-price-form');
+  container.innerHTML = flatItems
+    .map(({ menu, variant, vIdx }) => {
+      const needsPrice = !variant.price || variant.price <= 0;
+      return `
+        <div class="bulk-price-row ${needsPrice ? 'needs-price' : ''}">
+          <div>
+            <strong>${menu.name}</strong>
+            <div class="subtitle">${menu.category} • ${variant.label}</div>
+          </div>
+          <div>
+            ${needsPrice ? '<span class="badge-inline-warn">Belum ada harga</span>' : '<span class="subtitle">Sudah terisi</span>'}
+          </div>
+          <div>
+            <input type="number" class="bulk-price-input" data-id="${menu.id}" data-v="${vIdx}"
+              value="${variant.price > 0 ? variant.price : ''}" placeholder="Isi harga (Rp)" min="0" step="500" />
+          </div>
+        </div>`;
+    })
+    .join('');
+}
+
+document.getElementById('btn-save-all-prices').addEventListener('click', () => {
+  const inputs = document.querySelectorAll('.bulk-price-input');
+  inputs.forEach((inp) => {
+    const m = state.menu.find((x) => x.id === inp.dataset.id);
+    const vIdx = Number(inp.dataset.v);
+    if (m && m.variants[vIdx]) {
+      m.variants[vIdx].price = Math.max(0, Number(inp.value) || 0);
+    }
+  });
+  saveState();
+  updateUnpricedIndicators();
+  renderPOSMenu();
+  renderSettingsTab();
+  showToast('Semua perubahan harga berhasil disimpan!');
+});
+
+document.getElementById('store-settings-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  state.settings = {
+    storeName: document.getElementById('set-store-name').value.trim(),
+    address: document.getElementById('set-store-addr').value.trim(),
+    wa: document.getElementById('set-store-wa').value.trim(),
+    ig: document.getElementById('set-store-ig').value.trim(),
+    hours: document.getElementById('set-store-hours').value.trim(),
+  };
+  saveState();
+  applyStoreSettingsToUI();
+  showToast('Pengaturan toko diperbarui!');
+});
+
+// ==================== ASISTEN HOMEBAKED ====================
+function renderAssistantInsights() {
+  const today = todayISO();
+  const todayRev = state.transactions
+    .filter((t) => t.type === 'income' && t.date.slice(0, 10) === today)
+    .reduce((s, t) => s + t.amount, 0);
+  const lowStocks = state.stock.filter((s) => s.qty <= s.min);
+  const pendingPO = state.preOrders.filter((p) => p.status !== 'Selesai');
+
+  const insights = [
+    `📈 <b>Omzet Hari Ini:</b> ${rp(todayRev)}`,
+    `🧁 <b>Pre-Order Aktif:</b> ${pendingPO.length} pesanan menunggu/diproses`,
+    lowStocks.length > 0
+      ? `⚠️ <b>Perlu Restock (${lowStocks.length}):</b> ${lowStocks.map((s) => s.name).join(', ')}`
+      : `✅ <b>Stok Bahan:</b> Semua bahan & kemasan dalam kondisi aman`,
+  ];
+  document.getElementById('auto-insights').innerHTML = insights.map((i) => `<div>${i}</div>`).join('');
+}
+
+document.getElementById('btn-refresh-insights').addEventListener('click', renderAssistantInsights);
+
+function answerAssistant(q) {
+  const lower = q.toLowerCase();
+  const today = todayISO();
+  const todayInc = state.transactions.filter((t) => t.type === 'income' && t.date.slice(0, 10) === today);
+  const todayRev = todayInc.reduce((s, t) => s + t.amount, 0);
+  const todayExp = state.transactions
+    .filter((t) => t.type === 'expense' && t.date.slice(0, 10) === today)
+    .reduce((s, t) => s + t.amount, 0);
+
+  if (lower.includes('omzet') || lower.includes('penjualan') || lower.includes('laba')) {
+    return `Hari ini ada ${todayInc.length} transaksi pemasukan dengan total omzet ${rp(todayRev)} dan pengeluaran ${rp(todayExp)}. Laba bersih sementara hari ini: ${rp(todayRev - todayExp)}.`;
+  }
+  if (lower.includes('laris') || lower.includes('terlaris') || lower.includes('favorit')) {
+    const counts = {};
+    state.transactions.forEach((t) => {
+      (t.items || []).forEach((i) => {
+        counts[i.name] = (counts[i.name] || 0) + i.qty;
+      });
+    });
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    if (sorted.length === 0) return 'Belum ada data penjualan yang tercatat di kasir. Mulai transaksi di tab Kasir untuk melihat menu terlaris!';
+    return `Top menu terlaris Homebaked saat ini: ${sorted.map(([n, c], idx) => `${idx + 1}. ${n} (${c}x)`).join(', ')}.`;
+  }
+  if (lower.includes('stok') || lower.includes('bahan') || lower.includes('menipis')) {
+    const low = state.stock.filter((s) => s.qty <= s.min);
+    if (low.length === 0) return 'Semua stok bahan baku dan kemasan (cup, botol 1L, toples) masih di atas batas minimum!';
+    return `Ada ${low.length} item yang menipis dan perlu segera dibeli: ${low.map((s) => `${s.name} (sisa ${s.qty} ${s.unit})`).join(', ')}.`;
+  }
+  if (lower.includes('po') || lower.includes('pre-order') || lower.includes('antrean')) {
+    const active = state.preOrders.filter((p) => p.status !== 'Selesai');
+    if (active.length === 0) return 'Tidak ada antrean Pre-Order yang tertunda saat ini.';
+    return `Ada ${active.length} PO aktif: ${active.map((p) => `${p.id} (${p.customer}, ambil ${p.pickupDate} - ${p.status})`).join('; ')}.`;
+  }
+  return 'Saya bisa bantu cek: 1) Omzet & laba hari ini, 2) Menu terlaris, 3) Stok bahan menipis, 4) Antrean Pre-Order. Coba klik salah satu tombol cepat di bawah!';
+}
+
+function appendChat(role, text) {
+  const log = document.getElementById('assistant-chat-log');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = role === 'bot' ? `<strong>Asisten Homebaked:</strong> ${text}` : text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+document.getElementById('assistant-chat-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('assistant-input');
+  const q = input.value.trim();
+  if (!q) return;
+  appendChat('user', q);
+  appendChat('bot', answerAssistant(q));
+  input.value = '';
+});
+
+document.querySelectorAll('.prompt-chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    appendChat('user', q);
+    appendChat('bot', answerAssistant(q));
+  });
+});
+
+function calcHPP() {
+  const bahan = Number(document.getElementById('hpp-bahan').value) || 0;
+  const kemasan = Number(document.getElementById('hpp-kemasan').value) || 0;
+  const ops = Number(document.getElementById('hpp-ops').value) || 0;
+  const porsi = Math.max(1, Number(document.getElementById('hpp-porsi').value) || 1);
+  const margin = Number(document.getElementById('hpp-margin').value) || 50;
+
+  document.getElementById('hpp-margin-label').textContent = margin + '%';
+  const hppUnit = Math.round((bahan + kemasan + ops) / porsi);
+  const sellPrice = Math.ceil((hppUnit * (1 + margin / 100)) / 500) * 500;
+  const profit = sellPrice - hppUnit;
+
+  document.getElementById('hpp-per-unit').textContent = rp(hppUnit);
+  document.getElementById('hpp-sell-price').textContent = rp(sellPrice);
+  document.getElementById('hpp-profit-unit').textContent = rp(profit);
+}
+
+['hpp-bahan', 'hpp-kemasan', 'hpp-ops', 'hpp-porsi', 'hpp-margin'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', calcHPP);
+});
+calcHPP();
+
+document.querySelectorAll('.copy-tpl').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const txt = document.getElementById(btn.dataset.target).textContent;
+    navigator.clipboard.writeText(txt);
+    showToast('Teks template disalin!');
+  });
+});
+
+// ==================== INIT ====================
+applyStoreSettingsToUI();
+updateUnpricedIndicators();
+renderPOSCategories();
+renderPOSMenu();
+renderCart();
+renderAssistantInsights();
+
+// ==================== SINKRONISASI GOOGLE DRIVE ====================
+const DRIVE_FOLDER_ID = '14edd14u4mIlOKKuZvgYKseQX_aS9GJ4o';
+const DRIVE_DB_FILENAME = 'homebaked_db.json';
+
+const GAS_TEMPLATE = `const FOLDER_ID = '${DRIVE_FOLDER_ID}';
+const DB_NAME = '${DRIVE_DB_FILENAME}';
+
+function getOrCreateFile() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const files = folder.getFilesByName(DB_NAME);
+  if (files.hasNext()) return files.next();
+  return folder.createFile(DB_NAME, '{}', MimeType.PLAIN_TEXT);
+}
+
+function doGet() {
+  const file = getOrCreateFile();
+  return ContentService.createTextOutput(file.getBlob().getDataAsString())
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const file = getOrCreateFile();
+  file.setContent(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function updateDriveSyncBadge(statusText, isOk = true) {
+  const badge = document.getElementById('drive-sync-badge');
+  if (!badge) return;
+  badge.textContent = statusText;
+  badge.className = 'status-pill ' + (isOk ? 'ok' : 'low');
+}
+
+async function pushToDrive(silent = false) {
+  const url = state.settings?.gasUrl;
+  if (!url) {
+    if (!silent) showToast('Masukkan URL Web App Apps Script terlebih dahulu.');
+    return;
+  }
+  try {
+    updateDriveSyncBadge('Menyimpan...', true);
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(state),
+    });
+    updateDriveSyncBadge('Tersinkron ke Drive', true);
+    if (!silent) showToast('Database berhasil disimpan ke Google Drive!');
+  } catch (err) {
+    updateDriveSyncBadge('Gagal Sync', false);
+    if (!silent) showToast('Gagal menyimpan ke Google Drive.');
+  }
+}
+
+async function pullFromDrive() {
+  const url = state.settings?.gasUrl;
+  if (!url) {
+    showToast('Masukkan URL Web App Apps Script terlebih dahulu.');
+    return;
+  }
+  try {
+    updateDriveSyncBadge('Mengambil data...', true);
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.menu) {
+      const keepGasUrl = state.settings.gasUrl;
+      const keepAuto = state.settings.autoSync;
+      state = data;
+      state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}), gasUrl: keepGasUrl, autoSync: keepAuto };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyStoreSettingsToUI();
+      updateUnpricedIndicators();
+      renderPOSCategories();
+      renderPOSMenu();
+      renderSettingsTab();
+      updatePOBadge();
+      updateDriveSyncBadge('Terhubung ke Drive', true);
+      showToast('Database berhasil ditarik dari Google Drive!');
+    } else {
+      updateDriveSyncBadge('File kosong', false);
+      showToast('File di Drive belum berisi data valid.');
+    }
+  } catch (err) {
+    updateDriveSyncBadge('Gagal Tarik Data', false);
+    showToast('Gagal mengambil data dari Google Drive.');
+  }
+}
+
+// Override saveState agar auto-sync ke Google Drive jika aktif
+const _origSaveState = saveState;
+saveState = function () {
+  _origSaveState();
+  if (state.settings?.gasUrl && state.settings?.autoSync) {
+    pushToDrive(true);
+  }
+};
+
+// Populate Drive settings when tab opened
+const _origRenderSettingsTab = renderSettingsTab;
+renderSettingsTab = function () {
+  _origRenderSettingsTab();
+  const s = state.settings || DEFAULT_SETTINGS;
+  document.getElementById('set-gas-url').value = s.gasUrl || '';
+  document.getElementById('set-auto-sync').checked = s.autoSync !== false;
+  updateDriveSyncBadge(s.gasUrl ? 'Terhubung ke Drive' : 'Lokal', !!s.gasUrl);
+};
+
+document.getElementById('drive-sync-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  state.settings.gasUrl = document.getElementById('set-gas-url').value.trim();
+  state.settings.autoSync = document.getElementById('set-auto-sync').checked;
+  _origSaveState();
+  updateDriveSyncBadge(state.settings.gasUrl ? 'Terhubung ke Drive' : 'Lokal', !!state.settings.gasUrl);
+  showToast('Konfigurasi Google Drive disimpan!');
+});
+
+document.getElementById('btn-copy-gas-code')?.addEventListener('click', () => {
+  navigator.clipboard.writeText(GAS_TEMPLATE);
+  showToast('Kode Google Apps Script disalin ke clipboard!');
+});
+
+document.getElementById('btn-push-drive')?.addEventListener('click', () => pushToDrive(false));
+document.getElementById('btn-pull-drive')?.addEventListener('click', () => pullFromDrive());
