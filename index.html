@@ -43,6 +43,14 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="view-mode-box">
+          <label for="view-mode-select" style="font-size:0.72rem; color:#d6c3b0; display:block; margin-bottom:4px;">Mode Tampilan</label>
+          <select id="view-mode-select" class="view-mode-select">
+            <option value="auto">Otomatis (HP / PC)</option>
+            <option value="mobile">Mode HP</option>
+            <option value="desktop">Mode Desktop</option>
+          </select>
+        </div>
         <div class="store-hours">
           <strong>Jam Buka</strong>
           <span id="sidebar-store-hours">08:00 – 22:00 WITA</span>
@@ -54,6 +62,18 @@
         <div class="live-clock" id="live-clock">--:--:--</div>
       </div>
     </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="mobile-topbar">
+      <div class="mobile-brand">
+        <img src="assets/logo.png" alt="Homebaked" />
+        <div>
+          <strong id="mob-store-name">Homebaked</strong>
+          <span id="mob-store-addr">Jl. Wijaya, Soppeng</span>
+        </div>
+      </div>
+      <button type="button" class="mob-mode-btn" id="btn-toggle-view-mode">💻 Desktop</button>
+    </header>
 
     <main class="main-content">
       <!-- ==================== TAB 1: KASIR (POS) ==================== -->
@@ -646,6 +666,33 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating Mobile Cart Bar -->
+  <button type="button" class="mobile-cart-bar" id="mobile-cart-bar" hidden>
+    <span id="mobile-cart-summary">🛒 0 item • Rp 0</span>
+    <strong>Lihat Pesanan ↑</strong>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi HP">
+    <button type="button" class="mob-nav-btn active" data-tab="kasir">
+      <span>🧾</span><small>Kasir</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="keuangan">
+      <span>💰</span><small>Keuangan</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="toko">
+      <span>🧁</span><small>Toko/PO</small>
+      <i class="mob-badge" id="mob-po-badge" hidden>0</i>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="asisten">
+      <span>✨</span><small>Asisten</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="pengaturan">
+      <span>⚙️</span><small>Atur</small>
+      <i class="mob-badge warn" id="mob-price-badge" hidden>0</i>
+    </button>
+  </nav>
 
   <div class="toast-container" id="toast-container"></div>
 

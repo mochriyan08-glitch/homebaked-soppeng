@@ -1346,3 +1346,103 @@ renderAssistantInsights = function () {
   renderAdminReportPreview();
 };
 renderAdminReportPreview();
+
+// ==================== MODE TAMPILAN (OTOMATIS / HP / DESKTOP) ====================
+const VIEW_MODE_KEY = 'homebaked_view_mode';
+
+function applyViewMode(mode) {
+  localStorage.setItem(VIEW_MODE_KEY, mode);
+  document.body.classList.remove('view-mobile', 'view-desktop');
+  if (mode === 'mobile') document.body.classList.add('view-mobile');
+  if (mode === 'desktop') document.body.classList.add('view-desktop');
+
+  const sel = document.getElementById('view-mode-select');
+  if (sel) sel.value = mode;
+
+  const mobBtn = document.getElementById('btn-toggle-view-mode');
+  if (mobBtn) {
+    mobBtn.textContent = mode === 'desktop' ? '📱 Mode HP' : '💻 Desktop';
+  }
+}
+
+document.getElementById('view-mode-select')?.addEventListener('change', (e) => {
+  applyViewMode(e.target.value);
+  showToast('Mode tampilan diubah');
+});
+
+document.getElementById('btn-toggle-view-mode')?.addEventListener('click', () => {
+  const cur = localStorage.getItem(VIEW_MODE_KEY) || 'auto';
+  const next = cur === 'desktop' ? 'mobile' : 'desktop';
+  applyViewMode(next);
+  showToast(next === 'mobile' ? 'Mode HP aktif' : 'Mode Desktop aktif');
+});
+
+// Sinkronisasi navigasi bawah HP (.mob-nav-btn) & header HP
+document.querySelectorAll('.mob-nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+const _origSwitchTab = switchTab;
+switchTab = function (tabName) {
+  _origSwitchTab(tabName);
+  document.querySelectorAll('.mob-nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tabName);
+  });
+  const cartBar = document.getElementById('mobile-cart-bar');
+  if (cartBar) {
+    const qtyTotal = cart.reduce((s, c) => s + c.qty, 0);
+    cartBar.hidden = tabName !== 'kasir' || qtyTotal === 0;
+  }
+};
+
+const _origApplyStoreSettingsToUI = applyStoreSettingsToUI;
+applyStoreSettingsToUI = function () {
+  _origApplyStoreSettingsToUI();
+  const s = state.settings || DEFAULT_SETTINGS;
+  const mn = document.getElementById('mob-store-name');
+  const ma = document.getElementById('mob-store-addr');
+  if (mn) mn.textContent = s.storeName;
+  if (ma) ma.textContent = s.address;
+};
+
+const _origUpdatePOBadge = updatePOBadge;
+updatePOBadge = function () {
+  _origUpdatePOBadge();
+  const pending = state.preOrders.filter((p) => p.status !== 'Selesai').length;
+  const mb = document.getElementById('mob-po-badge');
+  if (mb) { mb.textContent = pending; mb.hidden = pending === 0; }
+};
+
+const _origUpdateUnpricedIndicators = updateUnpricedIndicators;
+updateUnpricedIndicators = function () {
+  _origUpdateUnpricedIndicators();
+  let count = 0;
+  state.menu.forEach((m) => m.variants.forEach((v) => { if (!v.price || v.price <= 0) count++; }));
+  const mp = document.getElementById('mob-price-badge');
+  if (mp) { mp.textContent = count; mp.hidden = count === 0; }
+};
+
+const _origRenderCart = renderCart;
+renderCart = function () {
+  _origRenderCart();
+  const bar = document.getElementById('mobile-cart-bar');
+  const sum = document.getElementById('mobile-cart-summary');
+  if (!bar || !sum) return;
+  const qtyTotal = cart.reduce((s, c) => s + c.qty, 0);
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const discount = Math.max(0, Number(document.getElementById('cart-discount')?.value) || 0);
+  const total = Math.max(0, subtotal - discount);
+  sum.textContent = `🛒 ${qtyTotal} item • ${rp(total)}`;
+  const isKasirActive = document.getElementById('tab-kasir')?.classList.contains('active');
+  bar.hidden = !isKasirActive || qtyTotal === 0;
+};
+
+document.getElementById('mobile-cart-bar')?.addEventListener('click', () => {
+  document.querySelector('.pos-cart')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Init Mode Tampilan & Badge HP
+applyViewMode(localStorage.getItem(VIEW_MODE_KEY) || 'auto');
+applyStoreSettingsToUI();
+updatePOBadge();
+updateUnpricedIndicators();
