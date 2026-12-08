@@ -487,7 +487,7 @@ function openReceiptModal(data) {
     `-------------------------`,
     `*Total: ${rp(data.total)}* (${data.paymentMethod})`,
     ``,
-    `Terima kasih sudah order di ${s.storeName}, ${s.address}! 🧁☕`,
+    `Terima kasih sudah order di ${s.storeName}, ${s.address}!`,
   ].join('\n');
 
   const waBtn = document.getElementById('btn-wa-receipt');
@@ -1232,7 +1232,7 @@ openReceiptModal = function (data) {
     `*Total Bayar: ${rp(data.total)}* (${data.paymentMethod})`,
     data.paymentMethod === 'Tunai' ? `Dibayar: ${rp(data.cashReceived)} | Kembali: ${rp(data.change)}` : '',
     ``,
-    `Terima kasih sudah berbelanja di ${s.storeName}, ${s.address}! 🧁☕`,
+    `Terima kasih sudah berbelanja di ${s.storeName}, ${s.address}!`,
   ].filter(Boolean).join('\n');
 
   currentReceiptText = waLines;
@@ -1304,12 +1304,12 @@ function generateAdminReportText(period = 'today') {
     `• Laba Bersih: *${rp(profit)}* (Margin ${margin}%)`,
     `=========================`,
     topItems.length > 0
-      ? `🏆 *Menu Terlaris:*\n${topItems.map(([n, c], idx) => `  ${idx + 1}. ${n} (${c}x)`).join('\n')}`
-      : `🏆 *Menu Terlaris:* Belum ada penjualan`,
-    `🧁 *Antrean PO Aktif:* ${pendingPO.length} pesanan`,
+      ? `*Menu Terlaris:*\n${topItems.map(([n, c], idx) => `  ${idx + 1}. ${n} (${c}x)`).join('\n')}`
+      : `*Menu Terlaris:* Belum ada penjualan`,
+    `*Antrean PO Aktif:* ${pendingPO.length} pesanan`,
     lowStocks.length > 0
-      ? `⚠️ *Stok Menipis:* ${lowStocks.map((st) => `${st.name} (${st.qty} ${st.unit})`).join(', ')}`
-      : `✅ *Stok Bahan:* Aman semua`,
+      ? `[!] *Stok Menipis:* ${lowStocks.map((st) => `${st.name} (${st.qty} ${st.unit})`).join(', ')}`
+      : `[OK] *Stok Bahan:* Aman semua`,
   ].join('\n');
 }
 
