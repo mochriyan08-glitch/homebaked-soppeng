@@ -235,7 +235,10 @@ function renderPOSMenu() {
       (m) => `
       <div class="menu-card ${m.available ? '' : 'unavailable'}">
         <div>
-          <span class="menu-cat-tag">${m.category}</span>
+          <div class="menu-card-top">
+            <span class="menu-cat-tag">${m.category}</span>
+            <button type="button" class="menu-edit-btn" data-edit-id="${m.id}" title="Edit nama &amp; harga menu">✏️ Edit</button>
+          </div>
           <div class="menu-title">${m.name}${!m.available ? ' (Habis)' : ''}</div>
         </div>
         <div class="menu-variants">
@@ -254,6 +257,13 @@ function renderPOSMenu() {
     `
     )
     .join('');
+
+  grid.querySelectorAll('.menu-edit-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (typeof openEditMenuModal === 'function') openEditMenuModal(btn.dataset.editId);
+    });
+  });
 
   grid.querySelectorAll('.variant-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -801,8 +811,9 @@ function renderMenuManage() {
               ${m.available ? 'Tersedia' : 'Habis'}
             </button>
           </td>
-          <td class="text-center">
-            <button class="btn-text-danger" onclick="deleteMenu('${m.id}')">Hapus</button>
+          <td class="text-center" style="white-space:nowrap;">
+            <button type="button" class="btn-secondary btn-sm" onclick="openEditMenuModal('${m.id}')">✏️ Edit</button>
+            <button type="button" class="btn-text-danger" onclick="deleteMenu('${m.id}')" style="margin-left:6px;">Hapus</button>
           </td>
         </tr>`
         )
@@ -947,7 +958,10 @@ function renderSettingsTab() {
       return `
         <div class="bulk-price-row ${needsPrice ? 'needs-price' : ''}">
           <div>
-            <strong>${menu.name}</strong>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${menu.name}</strong>
+              <button type="button" class="menu-edit-btn" onclick="openEditMenuModal('${menu.id}')">✏️ Edit</button>
+            </div>
             <div class="subtitle">${menu.category} • ${variant.label}</div>
           </div>
           <div>
@@ -1954,4 +1968,76 @@ document.getElementById('btn-close-confirm')?.addEventListener('click', () => {
   } else {
     closeAssistantConfirmModal();
   }
+});
+
+// ==================== MODAL EDIT MENU & HARGA LANGSUNG ====================
+function addEditVariantRow(label = '', price = '') {
+  const list = document.getElementById('edit-menu-variants-list');
+  if (!list) return;
+  const row = document.createElement('div');
+  row.className = 'edit-variant-row';
+  row.innerHTML = `
+    <input type="text" class="ev-label" value="${String(label).replace(/"/g, '&quot;')}" placeholder="Varian (misal: Cup)" required />
+    <input type="number" class="ev-price" value="${price > 0 ? price : ''}" placeholder="Harga (Rp)" min="0" step="500" />
+    <button type="button" class="btn-remove-var" title="Hapus varian">&times;</button>
+  `;
+  row.querySelector('.btn-remove-var').addEventListener('click', () => {
+    if (list.children.length <= 1) {
+      showToast('Minimal harus ada 1 varian.');
+      return;
+    }
+    row.remove();
+  });
+  list.appendChild(row);
+}
+
+window.openEditMenuModal = function (menuId) {
+  const m = state.menu.find((x) => x.id === menuId);
+  if (!m) return;
+  document.getElementById('edit-menu-id').value = m.id;
+  document.getElementById('edit-menu-name').value = m.name;
+  document.getElementById('edit-menu-cat').value = m.category;
+  document.getElementById('edit-menu-avail').value = m.available ? 'true' : 'false';
+  const list = document.getElementById('edit-menu-variants-list');
+  list.innerHTML = '';
+  (m.variants && m.variants.length ? m.variants : [{ label: 'Reguler', price: 0 }]).forEach((v) => {
+    addEditVariantRow(v.label, v.price);
+  });
+  document.getElementById('edit-menu-modal').hidden = false;
+};
+
+function closeEditMenuModal() {
+  document.getElementById('edit-menu-modal').hidden = true;
+}
+
+document.getElementById('btn-add-edit-variant')?.addEventListener('click', () => addEditVariantRow('', ''));
+document.getElementById('btn-close-edit-menu')?.addEventListener('click', closeEditMenuModal);
+document.getElementById('btn-cancel-edit-menu')?.addEventListener('click', closeEditMenuModal);
+
+document.getElementById('edit-menu-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = document.getElementById('edit-menu-id').value;
+  const m = state.menu.find((x) => x.id === id);
+  if (!m) return;
+  const newName = document.getElementById('edit-menu-name').value.trim();
+  const newCat = document.getElementById('edit-menu-cat').value;
+  const newAvail = document.getElementById('edit-menu-avail').value === 'true';
+  const rows = document.querySelectorAll('#edit-menu-variants-list .edit-variant-row');
+  const newVariants = [];
+  rows.forEach((r) => {
+    const lbl = r.querySelector('.ev-label').value.trim();
+    const prc = Math.max(0, Number(r.querySelector('.ev-price').value) || 0);
+    if (lbl) newVariants.push({ label: lbl, price: prc });
+  });
+  if (!newName || newVariants.length === 0) {
+    showToast('Nama menu dan minimal 1 varian wajib diisi.');
+    return;
+  }
+  m.name = newName;
+  m.category = newCat;
+  m.available = newAvail;
+  m.variants = newVariants;
+  refreshAllViewsAfterAssistantEdit();
+  closeEditMenuModal();
+  showToast(`Menu "${newName}" berhasil diperbarui!`);
 });

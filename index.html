@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homebaked Soppeng — Kasir, Keuangan &amp; Manajemen Toko</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -716,8 +716,57 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL EDIT MENU ==================== -->
+  <div class="modal-backdrop" id="edit-menu-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-actions">
+        <h3>✏️ Edit Menu &amp; Harga</h3>
+        <button type="button" class="btn-close" id="btn-close-edit-menu">&times;</button>
+      </div>
+      <form id="edit-menu-form" class="stacked-form">
+        <input type="hidden" id="edit-menu-id" />
+        <label>
+          <span>Nama Menu</span>
+          <input type="text" id="edit-menu-name" required placeholder="Nama menu..." />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Kategori</span>
+            <select id="edit-menu-cat" required>
+              <option value="Coffee">Coffee</option>
+              <option value="Non-Coffee">Non-Coffee</option>
+              <option value="Tea & Kurma">Tea &amp; Kurma</option>
+              <option value="Cake">Cake</option>
+              <option value="Dessert">Dessert</option>
+              <option value="Cookies">Cookies</option>
+              <option value="Bundling">Bundling</option>
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="edit-menu-avail">
+              <option value="true">Tersedia</option>
+              <option value="false">Habis</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.78rem; color:var(--text-muted);">Varian &amp; Harga (Rp)</span>
+            <button type="button" class="btn-text" id="btn-add-edit-variant">+ Tambah Varian</button>
+          </div>
+          <div id="edit-menu-variants-list" class="edit-variants-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btn-cancel-edit-menu">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="app.js?v=5" charset="utf-8"></script>
+  <script src="app.js?v=6" charset="utf-8"></script>
 </body>
 </html>
