@@ -1391,3 +1391,33 @@ body.view-mobile .mobile-cart-bar:not([hidden]) {
   box-shadow: 0 8px 20px rgba(61, 40, 23, 0.28);
   cursor: pointer;
 }
+
+/* Modal Konfirmasi Asisten */
+.prompt-chip.action-chip {
+  border-color: var(--gold);
+  background: #fffbeb;
+  color: #78350f;
+}
+.confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.confirm-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.confirm-detail-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

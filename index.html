@@ -441,9 +441,11 @@
               <button type="button" class="prompt-chip" data-q="Menu apa yang paling laris?">🏆 Menu terlaris?</button>
               <button type="button" class="prompt-chip" data-q="Cek stok yang menipis">⚠️ Stok menipis?</button>
               <button type="button" class="prompt-chip" data-q="Ada PO yang belum selesai?">🧁 Cek antrean PO</button>
+              <button type="button" class="prompt-chip action-chip" data-q="Ubah harga Brownies Cup jadi 16000">✏️ Contoh: Ubah harga</button>
+              <button type="button" class="prompt-chip action-chip" data-q="Catat pengeluaran beli susu 120000">✏️ Contoh: Catat belanja</button>
             </div>
             <form id="assistant-chat-form" class="chat-input-form">
-              <input type="text" id="assistant-input" placeholder="Ketik pertanyaan Anda..." required />
+              <input type="text" id="assistant-input" placeholder="Tanya laporan atau ketik perintah edit (misal: Ubah harga Brownies Cup jadi 16000)..." required />
               <button type="submit" class="btn-primary">Kirim</button>
             </form>
           </div>
@@ -693,6 +695,25 @@
       <i class="mob-badge warn" id="mob-price-badge" hidden>0</i>
     </button>
   </nav>
+
+  <!-- ==================== MODAL KONFIRMASI ASISTEN ==================== -->
+  <div class="modal-backdrop" id="assistant-confirm-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-actions">
+        <h3>Konfirmasi Perubahan</h3>
+        <button type="button" class="btn-close" id="btn-close-confirm">&times;</button>
+      </div>
+      <div class="confirm-body">
+        <span class="confirm-badge" id="confirm-action-type">Edit Data</span>
+        <p class="subtitle">Asisten akan menerapkan perubahan berikut pada aplikasi:</p>
+        <div class="confirm-detail-box" id="confirm-action-detail"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btn-cancel-action">Batal</button>
+        <button type="button" class="btn-primary" id="btn-approve-action">Setujui &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast-container" id="toast-container"></div>
 
