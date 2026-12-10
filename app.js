@@ -32,13 +32,14 @@ const DEFAULT_MENU = [
   { id: 'tea-2', name: 'Greentea', category: 'Tea & Kurma', available: true, variants: [{ label: 'Cup', price: 18000 }, { label: '1 Liter', price: 95000 }] },
   { id: 'tea-3', name: 'Datesmilk (Kurma)', category: 'Tea & Kurma', available: true, variants: [{ label: '250ml', price: 25000 }, { label: '1 Liter', price: 110000 }] },
 
-  // CAKE (*by order) — Harga belum ada (0), diisi di Pengaturan
-  { id: 'cake-1', name: 'Fudgy Brownies Silverqueen', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
+  // CAKE (*by order)
+  { id: 'cake-1', name: 'Brownies', category: 'Cake', available: true, variants: [{ label: 'Cup', price: 15000 }, { label: 'Medium', price: 65000 }, { label: 'Large', price: 110000 }] },
   { id: 'cake-2', name: 'Banana Cake Ovomaltine', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
-  { id: 'cake-3', name: 'Banana Cake Cream Cheese', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }, { label: 'Gluten Free', price: 0 }] },
+  { id: 'cake-3', name: 'BCCC Original (Banana Cream Cheese Gluten Free)', category: 'Cake', available: true, variants: [{ label: 'Medium', price: 95000 }, { label: 'Large', price: 180000 }] },
   { id: 'cake-4', name: 'Banana Cake Oatmeal', category: 'Cake', available: true, variants: [{ label: 'Loyang', price: 0 }] },
 
-  // DESSERT — Harga belum ada (0), diisi di Pengaturan
+  // DESSERT
+  { id: 'des-klap', name: 'Klappertaart Melted', category: 'Dessert', available: true, variants: [{ label: 'Cup', price: 15000 }, { label: 'Medium', price: 45000 }, { label: 'Large', price: 150000 }] },
   { id: 'des-1', name: 'Callebaut Melted Cake', category: 'Dessert', available: true, variants: [{ label: 'Box', price: 0 }] },
   { id: 'des-2', name: 'Belgian Choco', category: 'Dessert', available: true, variants: [{ label: 'Box', price: 0 }] },
   { id: 'des-3', name: 'Japanese Chocolate Cake', category: 'Dessert', available: true, variants: [{ label: 'Whole', price: 0 }] },
@@ -67,18 +68,36 @@ const DEFAULT_STOCK = [
   { id: 'stk-7', name: 'Toples Cookies + Stiker Label', qty: 20, unit: 'pcs', min: 10 },
 ];
 
+const MENU_REVISION = 3;
+
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
       if (!parsed.settings) parsed.settings = { ...DEFAULT_SETTINGS };
+      if ((parsed.menuRevision || 0) < MENU_REVISION && Array.isArray(parsed.menu)) {
+        const updates = {
+          'cake-1': DEFAULT_MENU.find((m) => m.id === 'cake-1'),
+          'cake-3': DEFAULT_MENU.find((m) => m.id === 'cake-3'),
+          'des-klap': DEFAULT_MENU.find((m) => m.id === 'des-klap'),
+        };
+        Object.entries(updates).forEach(([id, defItem]) => {
+          if (!defItem) return;
+          const idx = parsed.menu.findIndex((m) => m.id === id);
+          if (idx >= 0) parsed.menu[idx] = JSON.parse(JSON.stringify(defItem));
+          else parsed.menu.push(JSON.parse(JSON.stringify(defItem)));
+        });
+        parsed.menuRevision = MENU_REVISION;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
       return parsed;
     } catch (e) {
       console.error('Gagal membaca state:', e);
     }
   }
   return {
+    menuRevision: MENU_REVISION,
     settings: { ...DEFAULT_SETTINGS },
     menu: DEFAULT_MENU,
     stock: DEFAULT_STOCK,

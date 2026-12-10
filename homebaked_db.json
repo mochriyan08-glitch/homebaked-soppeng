@@ -1,4 +1,5 @@
 {
+  "menuRevision": 3,
   "settings": {
     "storeName": "Homebaked Soppeng",
     "address": "Jl. Wijaya, Kab. Soppeng",
@@ -23,10 +24,11 @@
     { "id": "tea-1", "name": "Thaitea", "category": "Tea & Kurma", "available": true, "variants": [{ "label": "Cup", "price": 18000 }, { "label": "1 Liter", "price": 95000 }] },
     { "id": "tea-2", "name": "Greentea", "category": "Tea & Kurma", "available": true, "variants": [{ "label": "Cup", "price": 18000 }, { "label": "1 Liter", "price": 95000 }] },
     { "id": "tea-3", "name": "Datesmilk (Kurma)", "category": "Tea & Kurma", "available": true, "variants": [{ "label": "250ml", "price": 25000 }, { "label": "1 Liter", "price": 110000 }] },
-    { "id": "cake-1", "name": "Fudgy Brownies Silverqueen", "category": "Cake", "available": true, "variants": [{ "label": "Loyang", "price": 0 }] },
+    { "id": "cake-1", "name": "Brownies", "category": "Cake", "available": true, "variants": [{ "label": "Cup", "price": 15000 }, { "label": "Medium", "price": 65000 }, { "label": "Large", "price": 110000 }] },
     { "id": "cake-2", "name": "Banana Cake Ovomaltine", "category": "Cake", "available": true, "variants": [{ "label": "Loyang", "price": 0 }] },
-    { "id": "cake-3", "name": "Banana Cake Cream Cheese", "category": "Cake", "available": true, "variants": [{ "label": "Loyang", "price": 0 }, { "label": "Gluten Free", "price": 0 }] },
+    { "id": "cake-3", "name": "BCCC Original (Banana Cream Cheese Gluten Free)", "category": "Cake", "available": true, "variants": [{ "label": "Medium", "price": 95000 }, { "label": "Large", "price": 180000 }] },
     { "id": "cake-4", "name": "Banana Cake Oatmeal", "category": "Cake", "available": true, "variants": [{ "label": "Loyang", "price": 0 }] },
+    { "id": "des-klap", "name": "Klappertaart Melted", "category": "Dessert", "available": true, "variants": [{ "label": "Cup", "price": 15000 }, { "label": "Medium", "price": 45000 }, { "label": "Large", "price": 150000 }] },
     { "id": "des-1", "name": "Callebaut Melted Cake", "category": "Dessert", "available": true, "variants": [{ "label": "Box", "price": 0 }] },
     { "id": "des-2", "name": "Belgian Choco", "category": "Dessert", "available": true, "variants": [{ "label": "Box", "price": 0 }] },
     { "id": "des-3", "name": "Japanese Chocolate Cake", "category": "Dessert", "available": true, "variants": [{ "label": "Whole", "price": 0 }] },
