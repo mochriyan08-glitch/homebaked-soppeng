@@ -786,7 +786,10 @@ function renderMenuManage() {
         .map(
           (v, vIdx) => `
         <tr>
-          <td><strong>${m.name}</strong></td>
+          <td>
+            <input type="text" value="${m.name}" style="width:100%; min-width:160px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-weight:600;"
+              onchange="updateMenuName('${m.id}', this.value)" />
+          </td>
           <td>${m.category}</td>
           <td>${v.label}</td>
           <td>
@@ -807,6 +810,19 @@ function renderMenuManage() {
     )
     .join('');
 }
+
+window.updateMenuName = function (id, newName) {
+  const m = state.menu.find((x) => x.id === id);
+  const trimmed = (newName || '').trim();
+  if (m && trimmed) {
+    m.name = trimmed;
+    saveState();
+    renderPOSMenu();
+    renderMenuManage();
+    renderSettingsTab();
+    showToast(`Nama menu diubah menjadi "${trimmed}"`);
+  }
+};
 
 window.updateMenuPrice = function (id, vIdx, val) {
   const m = state.menu.find((x) => x.id === id);
@@ -1030,7 +1046,7 @@ function answerAssistant(q) {
     if (active.length === 0) return 'Tidak ada antrean Pre-Order yang tertunda saat ini.';
     return `Ada ${active.length} PO aktif: ${active.map((p) => `${p.id} (${p.customer}, ambil ${p.pickupDate} - ${p.status})`).join('; ')}.`;
   }
-  return 'Saya bisa bantu cek: 1) Omzet & laba hari ini, 2) Menu terlaris, 3) Stok bahan menipis, 4) Antrean Pre-Order. Coba klik salah satu tombol cepat di bawah!';
+  return 'Saya bisa bantu cek laporan (omzet, menu terlaris, stok, PO) maupun <b>mengedit isi aplikasi langsung</b> (harus disetujui di pop-up). Contoh perintah:<br>• <i>Ubah harga Brownies Cup jadi 16000</i><br>• <i>Tambah menu Matcha Cake harga 45000</i><br>• <i>Catat pengeluaran beli susu 120000</i><br>• <i>Ubah jam buka jadi 09:00 - 21:00 WITA</i><br>• <i>Ubah mode tampilan ke hp</i>';
 }
 
 function appendChat(role, text) {
@@ -1540,11 +1556,11 @@ function refreshAllViewsAfterAssistantEdit() {
 }
 
 function parseAssistantCommand(raw) {
-  const text = raw.trim();
+  let text = raw.trim().replace(/^(?:tolong|coba|bisa|mohon|saya\s+mau|aku\s+mau|mau|silakan|harap)\s+/i, '').trim();
   const lower = text.toLowerCase();
 
   // 1. Ubah Mode Tampilan
-  const modeMatch = lower.match(/(?:ubah|ganti|set|aktifkan|pindah)\s+mode\s+(?:tampilan\s+)?(?:ke\s+|jadi\s+)?(hp|mobile|desktop|pc|laptop|otomatis|auto)/);
+  const modeMatch = lower.match(/(?:ubah|ganti|set|aktifkan|pindah|edit)\s+(?:tampilan\s+)?(?:mode\s+)?(?:tampilan\s+)?(?:ke\s+|jadi\s+|menjadi\s+)?(hp|mobile|desktop|pc|laptop|otomatis|auto)/);
   if (modeMatch) {
     const rawMode = modeMatch[1];
     const targetMode = (rawMode === 'hp' || rawMode === 'mobile') ? 'mobile' : (rawMode === 'otomatis' || rawMode === 'auto' ? 'auto' : 'desktop');
@@ -1558,7 +1574,7 @@ function parseAssistantCommand(raw) {
   }
 
   // 2. Edit Profil Toko / Dashboard
-  const storeNameMatch = text.match(/(?:ubah|ganti|edit|set)\s+nama\s+toko\s+(?:jadi|menjadi|ke)\s+(.+)/i);
+  const storeNameMatch = text.match(/(?:ubah|ganti|edit|set)\s+nama\s+(?:toko|usaha|dashboard)\s+(?:(?:jadi|menjadi|ke)\s+)?(.+)/i);
   if (storeNameMatch) {
     const val = storeNameMatch[1].trim();
     const oldVal = state.settings.storeName;
@@ -1570,7 +1586,7 @@ function parseAssistantCommand(raw) {
     };
   }
 
-  const addrMatch = text.match(/(?:ubah|ganti|edit|set)\s+alamat\s+(?:toko\s+)?(?:jadi|menjadi|ke)\s+(.+)/i);
+  const addrMatch = text.match(/(?:ubah|ganti|edit|set)\s+alamat\s+(?:toko\s+)?(?:(?:jadi|menjadi|ke)\s+)?(.+)/i);
   if (addrMatch) {
     const val = addrMatch[1].trim();
     const oldVal = state.settings.address;
@@ -1582,7 +1598,7 @@ function parseAssistantCommand(raw) {
     };
   }
 
-  const waMatch = text.match(/(?:ubah|ganti|edit|set)\s+(?:no\.?\s*|nomor\s*)?(?:wa|whatsapp)\s+(?:admin\s+|toko\s+)?(?:jadi|menjadi|ke)\s+([0-9+\-\s]{8,})/i);
+  const waMatch = text.match(/(?:ubah|ganti|edit|set)\s+(?:no\.?\s*|nomor\s*)?(?:wa|whatsapp)\s+(?:admin\s+|toko\s+)?(?:(?:jadi|menjadi|ke)\s+)?([0-9+\-\s]{8,})/i);
   if (waMatch) {
     const val = waMatch[1].trim();
     const oldVal = state.settings.wa;
@@ -1594,7 +1610,20 @@ function parseAssistantCommand(raw) {
     };
   }
 
-  const hoursMatch = text.match(/(?:ubah|ganti|edit|set)\s+jam\s+(?:buka|operasional)\s+(?:jadi|menjadi|ke)\s+(.+)/i);
+  const igMatch = text.match(/(?:ubah|ganti|edit|set)\s+(?:akun\s+|username\s+)?(?:ig|instagram)\s+(?:toko\s+)?(?:(?:jadi|menjadi|ke)\s+)?(@?[a-zA-Z0-9._]+)/i);
+  if (igMatch) {
+    let val = igMatch[1].trim();
+    if (!val.startsWith('@')) val = '@' + val;
+    const oldVal = state.settings.ig;
+    return {
+      badge: 'Edit Profil Toko',
+      detailHtml: `Instagram Toko:<br>Dari: <b>${oldVal}</b><br>Menjadi: <b>${val}</b>`,
+      botConfirmMsg: `Instagram toko berhasil diubah menjadi <b>${val}</b>.`,
+      execute: () => { state.settings.ig = val; },
+    };
+  }
+
+  const hoursMatch = text.match(/(?:ubah|ganti|edit|set)\s+jam\s+(?:buka|operasional)\s+(?:(?:jadi|menjadi|ke)\s+)?(.+)/i);
   if (hoursMatch) {
     const val = hoursMatch[1].trim();
     const oldVal = state.settings.hours;
@@ -1606,8 +1635,38 @@ function parseAssistantCommand(raw) {
     };
   }
 
+  // 2b. Toggle Auto-Sync Google Drive
+  const syncMatch = lower.match(/(aktifkan|nyalakan|hidupkan|matikan|nonaktifkan|disable|enable)\s+(?:fitur\s+)?auto[\s-]?sync(?:\s+drive)?/);
+  if (syncMatch) {
+    const enable = ['aktifkan', 'nyalakan', 'hidupkan', 'enable'].includes(syncMatch[1]);
+    return {
+      badge: 'Pengaturan Google Drive',
+      detailHtml: `Ubah status <b>Auto-Sync Google Drive</b> menjadi <b>${enable ? 'Aktif' : 'Nonaktif'}</b>.`,
+      botConfirmMsg: `Auto-Sync Google Drive berhasil <b>${enable ? 'diaktifkan' : 'dinonaktifkan'}</b>.`,
+      execute: () => { state.settings.autoSync = enable; },
+    };
+  }
+
+  // 2c. Set Diskon Kasir
+  const discMatch = text.match(/(?:ubah|ganti|edit|set|atur)\s+diskon(?:\s+kasir)?\s+(?:(?:jadi|menjadi|ke|sebesar)\s+)?(\d[\d.,]*(?:\s*(?:rb|ribu|k))?)$/i);
+  if (discMatch) {
+    const discVal = parseIndoNumber(discMatch[1]);
+    if (!isNaN(discVal) && discVal >= 0) {
+      return {
+        badge: 'Edit Diskon Kasir',
+        detailHtml: `Set nominal <b>Diskon Kasir</b> menjadi <b>${rp(discVal)}</b>.`,
+        botConfirmMsg: `Diskon kasir berhasil diatur menjadi <b>${rp(discVal)}</b>.`,
+        execute: () => {
+          const el = document.getElementById('cart-discount');
+          if (el) el.value = discVal;
+          updateTotals();
+        },
+      };
+    }
+  }
+
   // 3. Ubah Status Pre-Order
-  const poMatch = text.match(/(?:ubah|ganti|set|update)\s+(?:status\s+)?(?:po\s+)?(HB-\d+)\s+(?:jadi|menjadi|ke)\s+(antrean|diproses|siap|selesai)/i);
+  const poMatch = text.match(/(?:ubah|ganti|set|update|edit)\s+(?:status\s+)?(?:po\s+)?(HB-\d+)\s+(?:(?:jadi|menjadi|ke)\s+)?(antrean|diproses|siap|selesai)/i);
   if (poMatch) {
     const poId = poMatch[1].toUpperCase();
     const newStatus = poMatch[2].charAt(0).toUpperCase() + poMatch[2].slice(1).toLowerCase();
@@ -1650,7 +1709,25 @@ function parseAssistantCommand(raw) {
     }
   }
 
-  // 5. Tambah Menu Baru
+  // 5. Tambah Varian Baru ke Menu yang Sudah Ada
+  const addVarMatch = text.match(/^tambah(?:kan)?\s+varian\s+(.+?)\s+harga\s+(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?)\s+(?:di|pada|untuk|ke)\s+(?:menu\s+)?(.+)$/i);
+  if (addVarMatch) {
+    const varLabel = addVarMatch[1].trim();
+    const varPrice = parseIndoNumber(addVarMatch[2]);
+    const found = findMenuAndVariant(addVarMatch[3]);
+    if (!found) return { errorMsg: `Menu <b>"${addVarMatch[3]}"</b> tidak ditemukan di katalog.` };
+    const targetMenu = found.menu;
+    return {
+      badge: 'Tambah Varian Menu',
+      detailHtml: `Menu: <b>${targetMenu.name}</b><br>Varian Baru: <b>${varLabel}</b><br>Harga: <b>${rp(varPrice)}</b>`,
+      botConfirmMsg: `Varian <b>${varLabel} (${rp(varPrice)})</b> berhasil ditambahkan ke menu <b>${targetMenu.name}</b>.`,
+      execute: () => {
+        targetMenu.variants.push({ label: varLabel, price: isNaN(varPrice) ? 0 : varPrice });
+      },
+    };
+  }
+
+  // 5b. Tambah Menu Baru
   const addMenuMatch = text.match(/^tambah(?:kan)?\s+menu\s+(.+?)(?:\s+kategori\s+(coffee|non-coffee|tea\s*&\s*kurma|cake|dessert|cookies|bundling))?(?:\s+varian\s+([a-z0-9\s]+?))?(?:\s+harga\s+(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?))?$/i);
   if (addMenuMatch) {
     const name = addMenuMatch[1].trim();
@@ -1694,8 +1771,49 @@ function parseAssistantCommand(raw) {
     };
   }
 
+  // 6b. Edit / Ubah Nama Menu
+  const renameMatch = text.match(/(?:ubah|ganti|edit|revisi|update|rename)\s+(?:nama\s+)?(?:menu\s+)?(.+?)\s+(?:jadi|menjadi|ke|=)\s+(.+)/i);
+  if (renameMatch && !/\bharga\b|\bkategori\b|\bstatus\b|\bstok\b|\bjam\b|\balamat\b|\bwa\b|\bwhatsapp\b|\big\b|\bmode\b/i.test(lower)) {
+    const oldPhrase = renameMatch[1].trim();
+    const newName = renameMatch[2].trim();
+    if (newName && isNaN(Number(newName.replace(/\./g, '')))) {
+      const found = findMenuAndVariant(oldPhrase);
+      if (!found) {
+        return { errorMsg: `Menu <b>"${oldPhrase}"</b> tidak ditemukan di katalog. Pastikan nama menu yang ingin diubah sesuai.` };
+      }
+      const targetMenu = found.menu;
+      const oldName = targetMenu.name;
+      return {
+        badge: 'Edit Nama Menu',
+        detailHtml: `Ubah Nama Menu:<br>Dari: <b>${oldName}</b><br>Menjadi: <b>${newName}</b>`,
+        botConfirmMsg: `Nama menu berhasil diubah dari <b>${oldName}</b> menjadi <b>${newName}</b>.`,
+        execute: () => { targetMenu.name = newName; },
+      };
+    }
+  }
+
+  // 6c. Edit Kategori Menu
+  const catMatch = text.match(/(?:ubah|ganti|edit|pindah|set)\s+kategori\s+(?:menu\s+)?(.+?)\s+(?:jadi|menjadi|ke)\s+(coffee|non-coffee|tea\s*&\s*kurma|cake|dessert|cookies|bundling)/i);
+  if (catMatch) {
+    const found = findMenuAndVariant(catMatch[1]);
+    if (!found) return { errorMsg: `Menu <b>"${catMatch[1]}"</b> tidak ditemukan.` };
+    const catMap = {
+      'coffee': 'Coffee', 'non-coffee': 'Non-Coffee', 'tea & kurma': 'Tea & Kurma',
+      'cake': 'Cake', 'dessert': 'Dessert', 'cookies': 'Cookies', 'bundling': 'Bundling',
+    };
+    const newCat = catMap[catMatch[2].toLowerCase().trim()] || catMatch[2];
+    const targetMenu = found.menu;
+    const oldCat = targetMenu.category;
+    return {
+      badge: 'Edit Kategori Menu',
+      detailHtml: `Menu <b>${targetMenu.name}</b>:<br>Kategori dari <b>${oldCat}</b> menjadi <b>${newCat}</b>.`,
+      botConfirmMsg: `Kategori menu <b>${targetMenu.name}</b> diubah menjadi <b>${newCat}</b>.`,
+      execute: () => { targetMenu.category = newCat; },
+    };
+  }
+
   // 7. Tandai Menu Habis / Tersedia
-  const availMatch = text.match(/^(?:tandai|ubah|set|buat)\s+(?:menu\s+)?(.+?)\s+(?:jadi|menjadi|status)?\s*(habis|kosong|tersedia|ada)$/i);
+  const availMatch = text.match(/^(?:tandai|ubah|set|buat|edit)\s+(?:menu\s+)?(.+?)\s+(?:(?:jadi|menjadi|status)\s+)?(habis|kosong|tersedia|ada)$/i);
   if (availMatch) {
     const found = findMenuAndVariant(availMatch[1]);
     if (!found) return { errorMsg: `Menu <b>"${availMatch[1]}"</b> tidak ditemukan.` };
@@ -1710,11 +1828,11 @@ function parseAssistantCommand(raw) {
     };
   }
 
-  // 8. Edit / Ubah Harga Menu
-  const priceMatch = text.match(/(?:ubah|ganti|edit|set|atur|revisi|update)\s+harga\s+(.+?)\s+(?:jadi|menjadi|ke|=)\s+(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?)/i)
-    || text.match(/^harga\s+(.+?)\s+(?:jadi|menjadi|ke|=)\s+(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?)/i);
+  // 8. Edit / Ubah Harga Menu (fleksibel: dengan atau tanpa kata "jadi")
+  const priceMatch = text.match(/(?:ubah|ganti|edit|set|atur|revisi|update)\s+harga\s+(.+?)\s+(?:(?:jadi|menjadi|ke|sebesar|=)\s+)?(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?)$/i)
+    || text.match(/^(?:harga\s+)?(.+?)\s+(?:harganya\s+)?(?:jadi|menjadi|ke|=)\s+(\d[\d.,]*(?:\s*(?:rb|ribu|k|jt|juta))?)$/i);
   if (priceMatch) {
-    const targetPhrase = priceMatch[1].trim();
+    const targetPhrase = priceMatch[1].replace(/^harga\s+/i, '').trim();
     const newPrice = parseIndoNumber(priceMatch[2]);
     if (isNaN(newPrice) || newPrice < 0) {
       return { errorMsg: 'Nominal harga tidak valid. Contoh: <i>Ubah harga Brownies Cup jadi 16000</i>.' };
@@ -1737,8 +1855,24 @@ function parseAssistantCommand(raw) {
     };
   }
 
-  // 9. Update Stok Bahan
-  const stockMatch = text.match(/^(tambah|kurang|kurangi|set|ubah)\s+stok\s+(.+?)\s+(?:sebanyak\s+|jadi\s+|ke\s+)?(\d+(?:[.,]\d+)?)$/i);
+  // 9. Update Batas Minimum Stok
+  const minStockMatch = text.match(/(?:ubah|ganti|edit|set|atur)\s+(?:batas\s+)?(?:min|minimum)\s+stok\s+(.+?)\s+(?:(?:jadi|menjadi|ke)\s+)?(\d+(?:[.,]\d+)?)$/i);
+  if (minStockMatch) {
+    const namePhrase = minStockMatch[1].toLowerCase().trim();
+    const val = Math.max(0, Number(minStockMatch[2].replace(',', '.')));
+    const stk = state.stock.find((s) => s.name.toLowerCase().includes(namePhrase))
+      || state.stock.find((s) => namePhrase.split(/\s+/).some((w) => w.length >= 3 && s.name.toLowerCase().includes(w)));
+    if (!stk) return { errorMsg: `Bahan/kemasan <b>"${minStockMatch[1]}"</b> tidak ditemukan di daftar stok.` };
+    return {
+      badge: 'Edit Batas Minimum Stok',
+      detailHtml: `Item: <b>${stk.name}</b><br>Batas Minimum Lama: <b>${stk.min} ${stk.unit}</b><br>Batas Minimum Baru: <b>${val} ${stk.unit}</b>`,
+      botConfirmMsg: `Batas minimum stok <b>${stk.name}</b> diubah menjadi <b>${val} ${stk.unit}</b>.`,
+      execute: () => { stk.min = val; },
+    };
+  }
+
+  // 9b. Update Stok Bahan
+  const stockMatch = text.match(/^(tambah|kurang|kurangi|set|ubah|edit)\s+stok\s+(.+?)\s+(?:(?:sebanyak|jadi|ke)\s+)?(\d+(?:[.,]\d+)?)$/i);
   if (stockMatch) {
     const op = stockMatch[1].toLowerCase();
     const namePhrase = stockMatch[2].toLowerCase().trim();
@@ -1754,6 +1888,13 @@ function parseAssistantCommand(raw) {
       detailHtml: `Item: <b>${stk.name}</b><br>Stok Lama: <b>${stk.qty} ${stk.unit}</b><br>Stok Baru: <b>${nextQty} ${stk.unit}</b>`,
       botConfirmMsg: `Stok <b>${stk.name}</b> berhasil diperbarui menjadi <b>${nextQty} ${stk.unit}</b>.`,
       execute: () => { stk.qty = nextQty; },
+    };
+  }
+
+  // 10. Panduan Pintar jika User Bermaksud Mengedit tapi Format Belum Lengkap
+  if (/^(?:ubah|ganti|edit|revisi|rename|set|atur|perbarui|update|tambah|hapus)\b/i.test(text)) {
+    return {
+      errorMsg: `Saya mengerti Anda ingin mengubah pengaturan/data, tetapi formatnya belum lengkap. Berikut contoh perintah yang langsung bisa saya jalankan:<br>• <i>Ubah nama menu Brownies jadi Brownies Panggang</i><br>• <i>Ubah harga Brownies Cup jadi 16000</i><br>• <i>Ubah kategori Brownies jadi Dessert</i><br>• <i>Tambah varian Box harga 50000 di menu Brownies</i><br>• <i>Ubah nama toko jadi Homebaked Soppeng</i><br>• <i>Ubah jam buka jadi 09:00 - 21:00 WITA</i><br>• <i>Set diskon kasir jadi 5000</i><br>• <i>Aktifkan auto sync</i>`,
     };
   }
 
